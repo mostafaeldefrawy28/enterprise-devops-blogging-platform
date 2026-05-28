@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class TwitterAppApplication {
+public class MostafaBloggingAppApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(TwitterAppApplication.class, args);
+		SpringApplication.run(MostafaBloggingAppApplication.class, args);
 	}
 
 }

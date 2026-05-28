@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mostafa-mansor-blogging-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: YOUR_GITHUB_REPO_URL
+    targetRevision: main
+    path: helm/mostafa-mansor-blogging-app
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: YOUR_CLUSTER_SERVER
+    namespace: YOUR_TARGET_NAMESPACE
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -2,9 +2,11 @@ package com.example.twitterapp;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
-class TwitterAppApplicationTests {
+@ActiveProfiles("test")
+class MostafaBloggingAppApplicationTests {
 
 	@Test
 	void contextLoads() {

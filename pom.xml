@@ -5,20 +5,26 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.3.2</version>
+		<version>3.5.14</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.example</groupId>
-	<artifactId>twitter-app</artifactId>
+	<groupId>com.mostafa.blogging</groupId>
+	<artifactId>mostafa-mansor-eldefrawy-blogging-app</artifactId>
 	<version>0.0.3</version>
-	<name>twitter-app</name>
-	<description>Demo project for Spring Boot</description>
+	<name>Mostafa Mansor ElDefrawy Blogging App</name>
+	<description>Spring Boot blogging application owned by Mostafa Mansor ElDefrawy</description>
 	<url/>
 	<licenses> 
 		<license/>
 	</licenses>
 	<developers>
-		<developer/>
+		<developer>
+			<name>Mostafa Mansor ElDefrawy</name>
+			<roles>
+				<role>Owner</role>
+				<role>Author</role>
+			</roles>
+		</developer>
 	</developers>
 	<scm>
 		<connection/>
@@ -29,6 +35,7 @@
 	<properties>
 		<java.version>17</java.version>
 		<jacoco.version>0.8.8</jacoco.version>
+		<tomcat.version>10.1.55</tomcat.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -48,14 +55,24 @@
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>org.thymeleaf.extras</groupId>
 			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
 		</dependency>
 
 		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<version>42.7.11</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -99,15 +116,4 @@
 		</plugins>
 	</build>
 	
-	<distributionManagement>
-        <repository>
-            <id>maven-releases</id>
-            <url>http://13.212.202.251:8081/repository/maven-releases/</url>
-        </repository>
-        <snapshotRepository>
-            <id>maven-snapshots</id>
-            <url>http://13.212.202.251:8081/repository/maven-snapshots/</url>
-        </snapshotRepository>
-    </distributionManagement>
-
 </project>

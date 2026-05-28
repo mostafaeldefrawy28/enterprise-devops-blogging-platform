@@ -1,0 +1,15 @@
+.git
+.gitignore
+.idea
+*.iml
+target
+.codex-tools
+Images
+EKS_Terraform
+argocd
+helm
+README.md
+Jenkinsfile
+docker-compose.yml
+.env
+.env.example

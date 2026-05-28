@@ -1,0 +1,50 @@
+name: mostafa-mansor-blogging-app
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mostafa-blogging-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-blogging_app}
+      POSTGRES_USER: ${DB_USERNAME:-blogging_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-blogging_app} -d ${DB_NAME:-blogging_app}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mostafa-mansor-blogging-app:local
+    container_name: mostafa-mansor-blogging-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      DB_HOST: postgres
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-blogging_app}
+      DB_USERNAME: ${DB_USERNAME:-blogging_app}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres-data:

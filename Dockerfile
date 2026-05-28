@@ -1,11 +1,35 @@
-FROM eclipse-temurin:17-jdk-alpine
-    
+FROM eclipse-temurin:17-jdk-alpine AS build
+
+WORKDIR /workspace
+
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+COPY src src
+
+RUN chmod +x mvnw && ./mvnw -B -DskipTests clean package
+
+FROM eclipse-temurin:17-jre-alpine
+
+LABEL org.opencontainers.image.title="Mostafa Mansor ElDefrawy Blogging App"
+LABEL org.opencontainers.image.description="Spring Boot blogging application packaged for AWS EKS"
+LABEL org.opencontainers.image.authors="Mostafa Mansor ElDefrawy"
+LABEL org.opencontainers.image.source="https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git"
+
+ENV APP_HOME=/app
+ENV SERVER_PORT=8080
+
+RUN apk upgrade --no-cache \
+    && addgroup -S -g 1000 spring \
+    && adduser -S -u 1000 -G spring spring
+
+WORKDIR ${APP_HOME}
+
+COPY --from=build /workspace/target/*.jar app.jar
+
+RUN chown -R spring:spring ${APP_HOME}
+
+USER spring
+
 EXPOSE 8080
- 
-ENV APP_HOME /usr/src/app
 
-COPY target/*.jar $APP_HOME/app.jar
-
-WORKDIR $APP_HOME
-
-CMD ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

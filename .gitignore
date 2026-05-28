@@ -1,0 +1,11 @@
+target/
+.codex-tools/
+.idea/
+*.iml
+.DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+trivy-*.html
+helm-rendered.yaml
