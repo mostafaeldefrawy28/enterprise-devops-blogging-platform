@@ -26,3 +26,8 @@ spec:
       kind: "*"
   orphanedResources:
     warn: true
+    ignore:
+      # Database credentials are created outside GitOps so real secrets are not committed.
+      - group: ""
+        kind: Secret
+        name: enterprise-devops-blogging-platform-db
