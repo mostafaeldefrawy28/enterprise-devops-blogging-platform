@@ -3,13 +3,8 @@ pipeline {
 
     options {
         timestamps()
-        ansiColor('xterm')
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '20'))
-    }
-
-    tools {
-        jdk 'jdk17'
     }
 
     parameters {
@@ -86,6 +81,12 @@ pipeline {
 
                     sh '''
                         set -eu
+                        java -version
+                        java_major="$(java -version 2>&1 | awk -F[\\\".] '/version/ {print $2; exit}')"
+                        test "$java_major" = "17" || {
+                          echo "Java 17 is required on the Jenkins agent. Current major version: ${java_major:-unknown}" >&2
+                          exit 1
+                        }
                         test -x ./mvnw
                         test -f "$VALUES_FILE"
                         mkdir -p build/reports

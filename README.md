@@ -380,15 +380,16 @@ Jenkins remains the main CI/CD tool. The pipeline performs:
 - Optional smoke test against `/actuator/health`
 - Optional rollback using Argo CD history
 
-Required Jenkins tools/plugins:
+Required Jenkins agent tools/plugins:
 
-- JDK tool named `jdk17`
+- Java 17 available on the Jenkins agent `PATH` or through `JAVA_HOME`
 - Docker CLI
 - kubectl configured with a working context
 - Helm
 - Trivy
 - SonarQube server config named `sonar`
 - Sonar token credential ID `sonar-token`
+- Optional: AnsiColor plugin if you want colored logs, but the Jenkinsfile does not require it
 - Email Extension plugin if email notifications are used
 - Slack plugin if Slack notifications are used
 
