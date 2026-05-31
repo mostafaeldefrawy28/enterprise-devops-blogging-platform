@@ -181,6 +181,7 @@ affinity:
 
 nodeSelector: {}
 tolerations: []
+hostAliases: []
 
 extraEnv: []
 extraVolumes: []
