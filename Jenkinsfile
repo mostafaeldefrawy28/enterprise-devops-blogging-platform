@@ -26,6 +26,10 @@ pipeline {
         ARGOCD_APPLICATION_FILE = 'kubernetes/argocd/application.yaml'
         SONARQUBE_ENV = 'sonar'
         SONAR_TOKEN_CREDENTIAL_ID = 'sonar-token'
+        DEFAULT_REGISTRY_URL = 'registry.gitlab.com'
+        DEFAULT_IMAGE_REPOSITORY = 'registry.gitlab.com/defo14/fullstack-blogging-app/enterprise-devops-blogging-platform'
+        DEFAULT_GITOPS_REPO_URL = 'https://gitlab.com/defo14/fullstack-blogging-app.git'
+        DEFAULT_TARGET_NAMESPACE = 'fullstack-blogging-app'
     }
 
     stages {
@@ -50,6 +54,12 @@ pipeline {
                             env.REGISTRY_URL = env.REGISTRY_URL?.trim() ?: "${env.LOCALSTACK_ACCOUNT_ID}.dkr.ecr.${env.AWS_REGION}.localhost.localstack.cloud:4566"
                         }
                         env.TARGET_NAMESPACE = env.TARGET_NAMESPACE?.trim() ?: 'enterprise-devops-blogging-local'
+                    } else {
+                        env.REGISTRY_URL = env.REGISTRY_URL?.trim() ?: env.DEFAULT_REGISTRY_URL
+                        env.IMAGE_REPOSITORY = env.IMAGE_REPOSITORY?.trim() ?: env.DEFAULT_IMAGE_REPOSITORY
+                        env.GITOPS_REPO_URL = env.GITOPS_REPO_URL?.trim() ?: env.GITHUB_REPO_URL?.trim() ?: env.DEFAULT_GITOPS_REPO_URL
+                        env.GITHUB_REPO_URL = env.GITOPS_REPO_URL
+                        env.TARGET_NAMESPACE = env.TARGET_NAMESPACE?.trim() ?: env.DEFAULT_TARGET_NAMESPACE
                     }
 
                     def missing = ''
@@ -61,8 +71,8 @@ pipeline {
                         if (!env.REGISTRY_URL?.trim()) {
                             missing = missing ? "${missing}, REGISTRY_URL" : 'REGISTRY_URL'
                         }
-                        if (!env.GITHUB_REPO_URL?.trim()) {
-                            missing = missing ? "${missing}, GITHUB_REPO_URL" : 'GITHUB_REPO_URL'
+                        if (!env.GITOPS_REPO_URL?.trim()) {
+                            missing = missing ? "${missing}, GITOPS_REPO_URL" : 'GITOPS_REPO_URL'
                         }
                         if (!env.TARGET_NAMESPACE?.trim()) {
                             missing = missing ? "${missing}, TARGET_NAMESPACE" : 'TARGET_NAMESPACE'

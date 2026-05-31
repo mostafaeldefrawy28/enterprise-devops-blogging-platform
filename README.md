@@ -393,13 +393,13 @@ Required Jenkins agent tools/plugins:
 - Email Extension plugin if email notifications are used
 - Slack plugin if Slack notifications are used
 
-Required Jenkins environment variables:
+Default Jenkins environment values are already set for the GitLab project in the `Jenkinsfile`. Override them from the Jenkins job only when needed:
 
 ```bash
-REGISTRY_URL=registry.example.com
-IMAGE_REPOSITORY=registry.example.com/enterprise-devops-blogging-platform
-GITHUB_REPO_URL=https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
-TARGET_NAMESPACE=enterprise-devops-blogging-prod
+REGISTRY_URL=registry.gitlab.com
+GITOPS_REPO_URL=https://gitlab.com/defo14/fullstack-blogging-app.git
+TARGET_NAMESPACE=fullstack-blogging-app
+IMAGE_REPOSITORY=registry.gitlab.com/defo14/fullstack-blogging-app/enterprise-devops-blogging-platform
 ```
 
 Optional Jenkins environment variables:
