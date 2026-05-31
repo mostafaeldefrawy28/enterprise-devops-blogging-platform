@@ -3,6 +3,7 @@ pipeline {
 
     options {
         timestamps()
+        skipDefaultCheckout(true)
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '20'))
     }
@@ -51,12 +52,24 @@ pipeline {
                         env.TARGET_NAMESPACE = env.TARGET_NAMESPACE?.trim() ?: 'enterprise-devops-blogging-local'
                     }
 
-                    def required = localstackMode
-                        ? ['TARGET_NAMESPACE']
-                        : ['REGISTRY_URL', 'GITHUB_REPO_URL', 'TARGET_NAMESPACE']
-                    def missing = required.findAll { !env[it]?.trim() }
-                    if (missing) {
-                        error "Missing required environment variables: ${missing.join(', ')}"
+                    def missing = ''
+                    if (localstackMode) {
+                        if (!env.TARGET_NAMESPACE?.trim()) {
+                            missing = 'TARGET_NAMESPACE'
+                        }
+                    } else {
+                        if (!env.REGISTRY_URL?.trim()) {
+                            missing = missing ? "${missing}, REGISTRY_URL" : 'REGISTRY_URL'
+                        }
+                        if (!env.GITHUB_REPO_URL?.trim()) {
+                            missing = missing ? "${missing}, GITHUB_REPO_URL" : 'GITHUB_REPO_URL'
+                        }
+                        if (!env.TARGET_NAMESPACE?.trim()) {
+                            missing = missing ? "${missing}, TARGET_NAMESPACE" : 'TARGET_NAMESPACE'
+                        }
+                    }
+                    if (missing?.trim()) {
+                        error "Missing required environment variables: ${missing}"
                     }
 
                     env.GIT_COMMIT_SHORT = sh(script: 'git rev-parse --short=8 HEAD', returnStdout: true).trim()
@@ -414,14 +427,22 @@ EOF
             archiveArtifacts artifacts: 'build/reports/*.txt,build/*.yaml,target/*.jar', allowEmptyArchive: true
             script {
                 def status = currentBuild.currentResult ?: 'UNKNOWN'
-                def recipients = env.EMAIL_RECIPIENTS ?: 'mostafa.mansor.eldefrawy@example.com'
-                emailext(
-                    subject: "${env.JOB_NAME} - Build ${env.BUILD_NUMBER} - ${status}",
-                    body: "Pipeline status: ${status}\nImage: ${env.IMAGE_URI ?: 'not built'}\nBuild URL: ${env.BUILD_URL}",
-                    to: recipients,
-                    mimeType: 'text/plain',
-                    attachmentsPattern: 'build/reports/*.txt'
-                )
+                def recipients = env.EMAIL_RECIPIENTS?.trim()
+                if (recipients) {
+                    try {
+                        emailext(
+                            subject: "${env.JOB_NAME} - Build ${env.BUILD_NUMBER} - ${status}",
+                            body: "Pipeline status: ${status}\nImage: ${env.IMAGE_URI ?: 'not built'}\nBuild URL: ${env.BUILD_URL}",
+                            to: recipients,
+                            mimeType: 'text/plain',
+                            attachmentsPattern: 'build/reports/*.txt'
+                        )
+                    } catch (ignored) {
+                        echo 'Email notification skipped; SMTP or Email Extension is not configured.'
+                    }
+                } else {
+                    echo 'Email notification skipped; EMAIL_RECIPIENTS is not configured.'
+                }
                 if (env.SLACK_CHANNEL?.trim()) {
                     try {
                         slackSend channel: env.SLACK_CHANNEL, message: "${env.JOB_NAME} #${env.BUILD_NUMBER}: ${status} - ${env.BUILD_URL}"
