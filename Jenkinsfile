@@ -43,7 +43,7 @@ pipeline {
         stage('Prepare and Validate Environment') {
             steps {
                 script {
-                    def jdkHome = tool name: env.JDK_TOOL_NAME, type: 'jdk'
+                    def jdkHome = tool(name: env.JDK_TOOL_NAME, type: 'jdk').trim()
                     env.JDK_HOME = jdkHome
 
                     env.USE_LOCALSTACK_EFFECTIVE = (env.USE_LOCALSTACK ?: 'false').trim().equalsIgnoreCase('true') ? 'true' : 'false'
@@ -106,9 +106,10 @@ pipeline {
                         ?: (params.TARGET_ENV == 'dev' ? 'develop' : 'main')
                     env.SMOKE_URL = params.SMOKE_TEST_URL_OVERRIDE?.trim() ?: env.SMOKE_TEST_URL
 
-                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH=${env.JDK_HOME}/bin:${env.PATH}"]) {
                         sh '''
                             set -eu
+                            export PATH="$JAVA_HOME/bin:$PATH"
                             echo "JAVA_HOME=$JAVA_HOME"
                             which java
                             java -version
@@ -135,8 +136,9 @@ pipeline {
         stage('Maven Clean Compile') {
             steps {
                 script {
-                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH=${env.JDK_HOME}/bin:${env.PATH}"]) {
                         sh '''
+                            export PATH="$JAVA_HOME/bin:$PATH"
                             java -version
                             ./mvnw -B clean compile
                         '''
@@ -150,8 +152,9 @@ pipeline {
                 stage('Maven Test') {
                     steps {
                         script {
-                            withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                            withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH=${env.JDK_HOME}/bin:${env.PATH}"]) {
                                 sh '''
+                                    export PATH="$JAVA_HOME/bin:$PATH"
                                     java -version
                                     ./mvnw -B test
                                 '''
@@ -184,8 +187,9 @@ pipeline {
             steps {
                 withSonarQubeEnv(env.SONARQUBE_ENV) {
                     script {
-                        withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                        withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH=${env.JDK_HOME}/bin:${env.PATH}"]) {
                             sh '''
+                                export PATH="$JAVA_HOME/bin:$PATH"
                                 java -version
                                 ./mvnw -B sonar:sonar \
                                   -Dsonar.projectKey=enterprise-devops-blogging-platform \
@@ -208,8 +212,9 @@ pipeline {
         stage('Maven Package') {
             steps {
                 script {
-                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH=${env.JDK_HOME}/bin:${env.PATH}"]) {
                         sh '''
+                            export PATH="$JAVA_HOME/bin:$PATH"
                             java -version
                             ./mvnw -B clean package
                         '''
