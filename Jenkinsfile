@@ -30,6 +30,7 @@ pipeline {
         DEFAULT_IMAGE_REPOSITORY = 'registry.gitlab.com/defo14/fullstack-blogging-app/enterprise-devops-blogging-platform'
         DEFAULT_GITOPS_REPO_URL = 'https://gitlab.com/defo14/fullstack-blogging-app.git'
         DEFAULT_TARGET_NAMESPACE = 'fullstack-blogging-app'
+        JDK_TOOL_NAME = 'jdk17'
     }
 
     stages {
@@ -42,6 +43,10 @@ pipeline {
         stage('Prepare and Validate Environment') {
             steps {
                 script {
+                    def jdkHome = tool name: env.JDK_TOOL_NAME, type: 'jdk'
+                    env.JAVA_HOME = jdkHome
+                    env.PATH = "${jdkHome}/bin:${env.PATH}"
+
                     env.USE_LOCALSTACK_EFFECTIVE = (env.USE_LOCALSTACK ?: 'false').trim().equalsIgnoreCase('true') ? 'true' : 'false'
                     def localstackMode = env.USE_LOCALSTACK_EFFECTIVE == 'true'
                     if (localstackMode) {
@@ -104,6 +109,8 @@ pipeline {
 
                     sh '''
                         set -eu
+                        echo "JAVA_HOME=$JAVA_HOME"
+                        which java
                         java -version
                         java_major="$(java -version 2>&1 | awk -F[\\\".] '/version/ {print $2; exit}')"
                         test "$java_major" = "17" || {

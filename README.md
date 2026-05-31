@@ -382,7 +382,7 @@ Jenkins remains the main CI/CD tool. The pipeline performs:
 
 Required Jenkins agent tools/plugins:
 
-- Java 17 available on the Jenkins agent `PATH` or through `JAVA_HOME`
+- Jenkins JDK tool named `jdk17`; the pipeline sets `JAVA_HOME` and `PATH` from this tool
 - Docker CLI
 - kubectl configured with a working context
 - Helm
