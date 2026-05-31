@@ -1,7 +1,0 @@
-Mostafa Mansor ElDefrawy Blogging App has been installed.
-
-Service:
-  {{ include "mostafa-blogging.fullname" . }}:{{ .Values.service.port }}
-
-Health:
-  /actuator/health

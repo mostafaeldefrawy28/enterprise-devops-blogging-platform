@@ -1,0 +1,29 @@
+# Optional App-of-Apps entrypoint for multi-environment GitOps.
+# Apply this instead of kubernetes/argocd/application.yaml when you want Argo CD to manage all environment Applications.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: enterprise-devops-blogging-platform-root
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: enterprise-devops-blogging-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: YOUR_GITHUB_REPO_URL
+    targetRevision: main
+    path: kubernetes/argocd
+    directory:
+      recurse: true
+      exclude: "{application.yaml,app-of-apps.yaml}"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

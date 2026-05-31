@@ -1,0 +1,57 @@
+replicaCount: 3
+
+image:
+  repository: registry.example.com/enterprise-devops-blogging-platform
+  tag: latest
+  pullPolicy: IfNotPresent
+
+config:
+  springProfilesActive: k8s
+  jpaDdlAuto: validate
+
+database:
+  host: postgres.prod.example.com
+  port: "5432"
+  name: blogging_app
+  username: blogging_app
+  existingSecret: enterprise-devops-blogging-platform-db
+  passwordKey: DB_PASSWORD
+
+ingress:
+  enabled: true
+  hosts:
+    - host: enterprise-devops-blogging.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - enterprise-devops-blogging.example.com
+      secretName: enterprise-devops-blogging-platform-tls
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 65
+  targetMemoryUtilizationPercentage: 75
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+
+networkPolicy:
+  enabled: true
+  egress:
+    allowAll: false
+    databaseCidrs:
+      - 10.0.0.0/8
+    extraRules: []
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

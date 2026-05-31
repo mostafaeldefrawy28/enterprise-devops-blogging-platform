@@ -1,0 +1,187 @@
+# Base cloud-neutral values for Enterprise DevOps Blogging Platform.
+# Environment-specific files override only what changes per environment.
+
+replicaCount: 2
+
+namespace:
+  create: false
+  name: ""
+  labels: {}
+  annotations: {}
+
+image:
+  repository: registry.example.com/enterprise-devops-blogging-platform
+  tag: latest
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+  annotations: {}
+  name: ""
+
+rbac:
+  create: false
+  rules: []
+
+podAnnotations:
+  app.kubernetes.io/owner-name: "Mostafa Mansor ElDefrawy"
+
+podLabels:
+  app.kubernetes.io/owner: mostafa-mansor-eldefrawy
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: enterprise-devops-blogging.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+config:
+  springProfilesActive: k8s
+  serverPort: "8080"
+  jpaDdlAuto: validate
+
+database:
+  host: postgres.example.com
+  port: "5432"
+  name: blogging_app
+  username: blogging_app
+  existingSecret: enterprise-devops-blogging-platform-db
+  passwordKey: DB_PASSWORD
+  createSecret: false
+  password: ""
+
+initContainers:
+  waitForDatabase:
+    enabled: true
+    image:
+      repository: busybox
+      tag: "1.36"
+      pullPolicy: IfNotPresent
+    timeoutSeconds: 120
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 50m
+        memory: 64Mi
+
+probes:
+  startup:
+    path: /actuator/health
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 30
+  readiness:
+    path: /actuator/health/readiness
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 6
+  liveness:
+    path: /actuator/health/liveness
+    initialDelaySeconds: 45
+    periodSeconds: 20
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 150m
+    memory: 384Mi
+  limits:
+    cpu: 750m
+    memory: 768Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 60
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: false
+  ingress:
+    from: []
+  egress:
+    allowAll: false
+    databaseCidrs: []
+    extraRules: []
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 0
+    maxSurge: 1
+
+revisionHistoryLimit: 5
+terminationGracePeriodSeconds: 30
+
+topologySpreadConstraints:
+  enabled: true
+  maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: ScheduleAnyway
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 80
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - enterprise-devops-blogging-platform
+
+nodeSelector: {}
+tolerations: []
+
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: enterprise-devops-blogging-platform-config
+  namespace: enterprise-devops-blogging-prod
+  labels:
+    app.kubernetes.io/name: enterprise-devops-blogging-platform
+    app.kubernetes.io/component: config
+data:
+  SPRING_PROFILES_ACTIVE: "k8s"
+  SERVER_PORT: "8080"
+  DB_HOST: "postgres.example.com"
+  DB_PORT: "5432"
+  DB_NAME: "blogging_app"
+  DB_USERNAME: "blogging_app"
+  JPA_DDL_AUTO: "validate"

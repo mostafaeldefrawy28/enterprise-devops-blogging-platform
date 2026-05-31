@@ -1,9 +1,9 @@
-name: mostafa-mansor-blogging-app
+name: enterprise-devops-blogging-platform
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: mostafa-blogging-postgres
+    container_name: enterprise-devops-postgres
     environment:
       POSTGRES_DB: ${DB_NAME:-blogging_app}
       POSTGRES_USER: ${DB_USERNAME:-blogging_app}
@@ -23,8 +23,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mostafa-mansor-blogging-app:local
-    container_name: mostafa-mansor-blogging-app
+    image: enterprise-devops-blogging-platform:local
+    container_name: enterprise-devops-blogging-platform
     depends_on:
       postgres:
         condition: service_healthy

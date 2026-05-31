@@ -1,0 +1,51 @@
+name: enterprise-devops-blogging-platform
+
+services:
+  localstack:
+    image: ${LOCALSTACK_IMAGE:-localstack/localstack:3.8.1}
+    container_name: enterprise-devops-localstack
+    environment:
+      SERVICES: ${LOCALSTACK_SERVICES:-sts}
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      PERSISTENCE: ${LOCALSTACK_PERSISTENCE:-1}
+      DEBUG: ${LOCALSTACK_DEBUG:-0}
+      LOG_LICENSE_ISSUES: ${LOG_LICENSE_ISSUES:-1}
+      EKS_START_K3D_LB_INGRESS: ${EKS_START_K3D_LB_INGRESS:-0}
+      EKS_K3S_IMAGE_TAG: ${EKS_K3S_IMAGE_TAG:-}
+    ports:
+      - "${LOCALSTACK_EDGE_PORT:-4566}:4566"
+      - "${LOCALSTACK_EXTERNAL_SERVICE_PORTS:-4510-4559}:4510-4559"
+      - "${LOCALSTACK_EKS_LB_PORT:-8081}:8081"
+    volumes:
+      - localstack-data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4566/_localstack/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  app:
+    depends_on:
+      localstack:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-localstack}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      LOCALSTACK_HOST: localstack
+      LOCALSTACK_EDGE_PORT: 4566
+
+volumes:
+  localstack-data:

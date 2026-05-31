@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: enterprise-devops-platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  description: Enterprise DevOps Blogging Platform GitOps project
+  sourceRepos:
+    - YOUR_GITHUB_REPO_URL
+  destinations:
+    - namespace: enterprise-devops-blogging-dev
+      server: https://kubernetes.default.svc
+    - namespace: enterprise-devops-blogging-staging
+      server: https://kubernetes.default.svc
+    - namespace: enterprise-devops-blogging-prod
+      server: https://kubernetes.default.svc
+    - namespace: YOUR_TARGET_NAMESPACE
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  orphanedResources:
+    warn: true

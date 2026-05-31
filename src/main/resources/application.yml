@@ -1,6 +1,6 @@
 spring:
   application:
-    name: mostafa-mansor-eldefrawy-blogging-app
+    name: enterprise-devops-blogging-platform
   profiles:
     default: local
   datasource:
@@ -60,6 +60,19 @@ spring:
   config:
     activate:
       on-profile: docker
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:blogging_app}
+    username: ${DB_USERNAME:blogging_app}
+    password: ${DB_PASSWORD:change_me}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: localstack
   datasource:
     url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:blogging_app}
     username: ${DB_USERNAME:blogging_app}

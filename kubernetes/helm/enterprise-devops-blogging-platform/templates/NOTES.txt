@@ -1,0 +1,21 @@
+Enterprise DevOps Blogging Platform has been installed.
+
+Release:
+  Name: {{ .Release.Name }}
+  Namespace: {{ .Release.Namespace }}
+
+Service:
+  {{ include "enterprise-devops-blogging-platform.fullname" . }}:{{ .Values.service.port }}
+
+Health endpoints:
+  /actuator/health
+  /actuator/health/liveness
+  /actuator/health/readiness
+
+Database:
+  Host: {{ .Values.database.host }}
+  Secret: {{ include "enterprise-devops-blogging-platform.dbSecretName" . }}
+
+Useful commands:
+  kubectl get deploy,svc,hpa,pdb -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl rollout status deploy/{{ include "enterprise-devops-blogging-platform.fullname" . }} -n {{ .Release.Namespace }}

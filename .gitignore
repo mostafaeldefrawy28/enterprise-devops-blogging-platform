@@ -3,9 +3,12 @@ target/
 .idea/
 *.iml
 .DS_Store
+.env
+.env.localstack
 .terraform/
 *.tfstate
 *.tfstate.*
+*.tfvars
 crash.log
 trivy-*.html
 helm-rendered.yaml

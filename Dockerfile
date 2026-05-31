@@ -10,8 +10,8 @@ RUN chmod +x mvnw && ./mvnw -B -DskipTests clean package
 
 FROM eclipse-temurin:17-jre-alpine
 
-LABEL org.opencontainers.image.title="Mostafa Mansor ElDefrawy Blogging App"
-LABEL org.opencontainers.image.description="Spring Boot blogging application packaged for AWS EKS"
+LABEL org.opencontainers.image.title="Enterprise DevOps Blogging Platform"
+LABEL org.opencontainers.image.description="Spring Boot blogging application packaged for Docker and standalone Kubernetes"
 LABEL org.opencontainers.image.authors="Mostafa Mansor ElDefrawy"
 LABEL org.opencontainers.image.source="https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git"
 

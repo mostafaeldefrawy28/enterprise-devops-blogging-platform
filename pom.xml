@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.mostafa.blogging</groupId>
-	<artifactId>mostafa-mansor-eldefrawy-blogging-app</artifactId>
+	<artifactId>enterprise-devops-blogging-platform</artifactId>
 	<version>0.0.3</version>
-	<name>Mostafa Mansor ElDefrawy Blogging App</name>
+	<name>Enterprise DevOps Blogging Platform</name>
 	<description>Spring Boot blogging application owned by Mostafa Mansor ElDefrawy</description>
 	<url/>
 	<licenses> 

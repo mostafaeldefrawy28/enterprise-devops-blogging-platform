@@ -1,0 +1,64 @@
+# LocalStack/local Kubernetes values. This file is for kind or minikube only.
+# Production still uses values-prod.yaml and an external PostgreSQL service.
+
+replicaCount: 1
+
+image:
+  repository: enterprise-devops-blogging-platform
+  tag: local
+  pullPolicy: IfNotPresent
+
+config:
+  springProfilesActive: localstack
+  jpaDdlAuto: update
+
+database:
+  # Default is suitable for minikube. For kind on Linux, override with
+  # --set database.host=host.docker.internal if your cluster can resolve it.
+  host: host.minikube.internal
+  port: "5432"
+  name: blogging_app
+  username: blogging_app
+  existingSecret: enterprise-devops-blogging-platform-db
+  passwordKey: DB_PASSWORD
+  createSecret: false
+  password: ""
+
+ingress:
+  enabled: false
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
+
+networkPolicy:
+  enabled: false
+
+topologySpreadConstraints:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+extraEnv:
+  - name: AWS_ACCESS_KEY_ID
+    value: test
+  - name: AWS_SECRET_ACCESS_KEY
+    value: test
+  - name: AWS_REGION
+    value: us-east-1
+  - name: AWS_DEFAULT_REGION
+    value: us-east-1
+  - name: AWS_ENDPOINT_URL
+    value: http://host.minikube.internal:4566
+  - name: LOCALSTACK_HOST
+    value: host.minikube.internal
+  - name: LOCALSTACK_EDGE_PORT
+    value: "4566"

@@ -1,0 +1,6 @@
+# Copy this file to terraform.tfvars and adjust the values for your AWS account.
+# Do not commit real secrets. This file contains only non-secret examples.
+
+aws_region   = "ap-southeast-1"
+aws_profile  = "default"
+ssh_key_name = "YOUR_EC2_KEY_PAIR_NAME"

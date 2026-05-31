@@ -1,12 +1,12 @@
-# Mostafa Mansor ElDefrawy Blogging App
+# Enterprise DevOps Blogging Platform
 
 <div align="center">
-  <h1>MME</h1>
-  <h2>Mostafa Mansor ElDefrawy Blogging App</h2>
-  <p>Spring Boot blogging application packaged for Docker, Amazon ECR, AWS EKS, Helm, Argo CD, and Jenkins.</p>
+  <h1>EDBP</h1>
+  <h2>Enterprise DevOps Blogging Platform</h2>
+  <p>Spring Boot blogging application packaged for Docker, PostgreSQL, Helm, Argo CD, Jenkins, SonarQube, Trivy, and standalone Kubernetes.</p>
 </div>
 
-![Mostafa Mansor ElDefrawy Blogging App](Images/blogapp.gif)
+![Enterprise DevOps Blogging Platform](Images/blogapp.gif)
 
 ## Author
 
@@ -16,9 +16,9 @@ Owner: Mostafa Mansor ElDefrawy
 
 ## Project Overview
 
-This repository contains a Spring Boot 3.5.14 blogging application with Thymeleaf, Spring Security, Spring Data JPA, Actuator health endpoints, Docker packaging, Jenkins CI/CD, Helm deployment, Argo CD GitOps, and Terraform files for AWS EKS infrastructure.
+Enterprise DevOps Blogging Platform is a Spring Boot 3.5.14 blogging application with Thymeleaf, Spring Security, Spring Data JPA, Actuator health endpoints, Docker packaging, Docker Compose local development, Jenkins CI/CD, Helm deployment, and optional Argo CD GitOps.
 
-The application uses PostgreSQL for real runtime environments. H2 is kept only for tests.
+Kubernetes is cloud-neutral and lives under `kubernetes/`. The app is stateless. PostgreSQL is external for production and H2 is kept only for tests.
 
 ## Tech Stack
 
@@ -32,29 +32,28 @@ The application uses PostgreSQL for real runtime environments. H2 is kept only f
 - H2 test database
 - Spring Boot Actuator
 - Docker and Docker Compose
-- Amazon ECR
-- Kubernetes on AWS EKS
+- LocalStack for local AWS service emulation
+- Generic container registry
+- Standalone Kubernetes
 - Helm
 - Argo CD
 - Jenkins
 - SonarQube
 - Trivy
-- Terraform
 
 ## Project Details
 
 - Maven groupId: `com.mostafa.blogging`
-- Maven artifactId: `mostafa-mansor-eldefrawy-blogging-app`
-- Spring application name: `mostafa-mansor-eldefrawy-blogging-app`
+- Maven artifactId: `enterprise-devops-blogging-platform`
+- Spring application name: `enterprise-devops-blogging-platform`
 - Java package: `com.example.twitterapp`
-- Main class: `MostafaBloggingAppApplication`
+- Main class: `EnterpriseDevOpsBloggingPlatformApplication`
 - Runtime configuration: `src/main/resources/application.yml`
 - Test profile: `src/test/resources/application-test.yml`
-- Docker image name: `mostafa-mansor-blogging-app`
-- ECR image placeholder: `AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/mostafa-mansor-blogging-app:latest`
-- Helm chart: `helm/mostafa-mansor-blogging-app`
-- Argo CD Application: `argocd/application.yaml`
-- Terraform EKS files: `EKS_Terraform/`
+- Docker image name: `enterprise-devops-blogging-platform`
+- Active Kubernetes folder: `kubernetes/`
+- Helm chart: `kubernetes/helm/enterprise-devops-blogging-platform`
+- Argo CD manifests: `kubernetes/argocd/`
 - Default local URL: `http://localhost:8080`
 - Health URL: `http://localhost:8080/actuator/health`
 
@@ -74,14 +73,7 @@ The application uses PostgreSQL for real runtime environments. H2 is kept only f
 
 ## Configuration
 
-The app is configured with profiles:
-
-- `local`: local development with PostgreSQL on `localhost`.
-- `docker`: Docker Compose, app connects to the `postgres` service.
-- `k8s`: Kubernetes/EKS runtime.
-- `test`: tests use H2.
-
-Runtime environment variables:
+Application runtime variables:
 
 ```bash
 SPRING_PROFILES_ACTIVE=local
@@ -94,11 +86,30 @@ DB_PASSWORD=change_me
 JPA_DDL_AUTO=update
 ```
 
+Deployment variables:
+
+```bash
+REGISTRY_URL=registry.example.com
+REGISTRY_USERNAME=
+REGISTRY_PASSWORD=
+IMAGE_REPOSITORY=registry.example.com/enterprise-devops-blogging-platform
+IMAGE_TAG=latest
+KUBE_CONTEXT=
+TARGET_NAMESPACE=enterprise-devops-blogging-prod
+POSTGRES_HOST=postgres.example.com
+POSTGRES_PORT=5432
+POSTGRES_DB=blogging_app
+POSTGRES_USER=blogging_app
+POSTGRES_PASSWORD=replace-me
+```
+
 No real passwords should be committed. Copy `.env.example` to `.env` for local Docker Compose values.
+
+For local AWS emulation, copy `.env.localstack.example` to `.env.localstack` only if you want to customize the safe defaults.
 
 ## Local Run With Maven
 
-Start a PostgreSQL database first, then run:
+Start PostgreSQL first, then run:
 
 ```bash
 export SPRING_PROFILES_ACTIVE=local
@@ -140,232 +151,290 @@ docker compose logs app
 docker compose down -v
 ```
 
-Docker Compose starts:
+Docker Compose starts PostgreSQL 16 plus the Spring Boot app on port `8080`.
 
-- `postgres`: PostgreSQL 16 with a health check.
-- `app`: Spring Boot app on port `8080`.
+## Local AWS Emulation With LocalStack
+
+LocalStack is used for local DevOps validation without touching a real AWS account. The Spring Boot app currently does not call AWS services directly, so the default LocalStack bootstrap validates local AWS connectivity with STS only.
+
+This project runs LocalStack with Docker Compose, so do not install it with system `pip`. If Ubuntu/Debian shows `externally-managed-environment`, use the Docker Compose commands below. Optional CLI installs should use `pipx` or a Python virtual environment.
+
+If you have a LocalStack Pro token, use the Pro image and pass the token at runtime without saving it in Git:
+
+```bash
+LOCALSTACK_IMAGE=localstack/localstack-pro \
+LOCALSTACK_AUTH_TOKEN='YOUR_LOCALSTACK_TOKEN' \
+docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --force-recreate localstack
+curl -k -fsS https://localhost.localstack.cloud:4566/_localstack/info
+```
+
+Shortcut:
+
+```bash
+LOCALSTACK_AUTH_TOKEN='YOUR_LOCALSTACK_TOKEN' make localstack-pro-up
+```
+
+Use `http://localstack:4566` inside containers. Use `http://localhost:4566` from the host by default, or `https://localhost.localstack.cloud:4566` when you specifically want the LocalStack domain endpoint.
+
+Start PostgreSQL plus LocalStack:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d localstack postgres
+curl -fsS http://localhost:4566/_localstack/health
+```
+
+Bootstrap local AWS-like resources:
+
+```bash
+scripts/localstack/bootstrap.sh
+```
+
+Run the full local app stack with the `localstack` Spring profile:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --build
+curl -f http://localhost:8080/actuator/health
+docker compose -f docker-compose.yml -f docker-compose.localstack.yml down -v
+```
+
+LocalStack ECR requires a license that includes ECR. If your license does not include it, use the local Docker registry instead:
+
+```bash
+make local-registry-push
+```
+
+That publishes:
+
+```text
+localhost:5000/enterprise-devops-blogging-platform:local
+```
+
+If your LocalStack license includes ECR, you can optionally create an emulated ECR repository and push the image:
+
+```bash
+LOCALSTACK_AUTH_TOKEN='YOUR_LOCALSTACK_TOKEN' make localstack-push
+```
+
+LocalStack ECR image repository:
+
+```text
+000000000000.dkr.ecr.us-east-1.localhost.localstack.cloud:4566/enterprise-devops-blogging-platform
+```
 
 ## Docker Image
 
 Build locally:
 
 ```bash
-docker build -t mostafa-mansor-blogging-app:local .
+docker build -t enterprise-devops-blogging-platform:local .
 ```
 
-Build for ECR:
+Tag and push to any registry:
 
 ```bash
-docker build -t AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/mostafa-mansor-blogging-app:latest .
+docker tag enterprise-devops-blogging-platform:local REGISTRY_URL/enterprise-devops-blogging-platform:latest
+docker login REGISTRY_URL
+docker push REGISTRY_URL/enterprise-devops-blogging-platform:latest
 ```
 
-Push to ECR:
+## Standalone Kubernetes With Helm
+
+Kubernetes deployment assets are in `kubernetes/`. Helm is the active deployment path. Do not deploy another Kubernetes path in parallel.
+
+Check the current cluster:
 
 ```bash
-aws ecr get-login-password --region AWS_REGION \
-  | docker login --username AWS --password-stdin AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com
-
-aws ecr create-repository \
-  --repository-name mostafa-mansor-blogging-app \
-  --region AWS_REGION
-
-docker push AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/mostafa-mansor-blogging-app:latest
+kubectl config current-context
 ```
 
-If Terraform is extended to create ECR later, skip the manual `aws ecr create-repository` command.
-
-## Deploy With Helm
-
-The active Kubernetes deployment path is Helm. Do not deploy raw Kubernetes YAML in parallel with the Helm chart.
-
-Render the chart:
+Create namespace and database secret:
 
 ```bash
-helm lint helm/mostafa-mansor-blogging-app
-helm template mostafa-mansor-blogging-app helm/mostafa-mansor-blogging-app
-```
+kubectl create namespace enterprise-devops-blogging-prod
 
-Deploy:
-
-```bash
-helm upgrade --install mostafa-mansor-blogging-app helm/mostafa-mansor-blogging-app \
-  --namespace blogging \
-  --create-namespace \
-  -f helm/mostafa-mansor-blogging-app/values-prod.yaml \
-  --set image.repository=AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/mostafa-mansor-blogging-app \
-  --set image.tag=latest
-```
-
-Create the database password secret before production deployment:
-
-```bash
-kubectl create secret generic mostafa-mansor-blogging-app-db \
-  --namespace blogging \
+kubectl create secret generic enterprise-devops-blogging-platform-db \
+  --namespace enterprise-devops-blogging-prod \
   --from-literal=DB_PASSWORD='replace-me'
-```
-
-## Deploy to AWS EKS Using Argo CD
-
-Argo CD does not replace EKS. EKS is the Kubernetes cluster. Argo CD is the GitOps controller that syncs the Helm chart into the EKS cluster.
-
-Deployment flow:
-
-- Terraform creates the AWS EKS cluster.
-- Docker builds the Spring Boot application image.
-- The image is pushed to Amazon ECR.
-- Helm values reference the ECR image.
-- Argo CD watches the GitHub repository.
-- Argo CD syncs the `helm/mostafa-mansor-blogging-app` chart into EKS.
-- Any change pushed to GitHub can be automatically deployed by Argo CD.
-
-Connect kubectl to EKS:
-
-```bash
-aws eks update-kubeconfig --region AWS_REGION --name EKS_CLUSTER_NAME
-```
-
-Install Argo CD:
-
-```bash
-kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-```
-
-Apply the Argo CD Application:
-
-```bash
-kubectl apply -f argocd/application.yaml
-```
-
-Open Argo CD UI:
-
-```bash
-kubectl port-forward svc/argocd-server -n argocd 8081:443
-```
-
-Argo CD UI:
-
-```text
-https://localhost:8081
-```
-
-Before applying `argocd/application.yaml`, replace:
-
-- `YOUR_GITHUB_REPO_URL`
-- `YOUR_TARGET_NAMESPACE`
-- `YOUR_CLUSTER_SERVER`
-
-For in-cluster Argo CD, `YOUR_CLUSTER_SERVER` is usually:
-
-```text
-https://kubernetes.default.svc
 ```
 
 Validate:
 
 ```bash
-kubectl apply --dry-run=client -f argocd/application.yaml
+helm lint kubernetes/helm/enterprise-devops-blogging-platform
+
+helm template enterprise-devops-blogging-platform kubernetes/helm/enterprise-devops-blogging-platform \
+  -f kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml \
+  --namespace enterprise-devops-blogging-prod
 ```
+
+Validate local LocalStack values:
+
+```bash
+helm lint kubernetes/helm/enterprise-devops-blogging-platform \
+  -f kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml
+
+helm template enterprise-devops-blogging-platform kubernetes/helm/enterprise-devops-blogging-platform \
+  -f kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml \
+  --namespace enterprise-devops-blogging-local
+```
+
+Deploy to local Kubernetes with minikube:
+
+```bash
+make localstack-up
+make minikube-create
+make minikube-load-image
+make helm-localstack-install KUBE_LOCAL_PROVIDER=minikube
+make helm-localstack-health
+```
+
+Deploy to local Kubernetes with kind:
+
+```bash
+make localstack-up
+make kind-create
+make kind-load-image
+make helm-localstack-install KUBE_LOCAL_PROVIDER=kind
+make helm-localstack-health
+```
+
+Optional LocalStack EKS, only when your LocalStack license includes EKS:
+
+```bash
+LOCALSTACK_AUTH_TOKEN='YOUR_LOCALSTACK_TOKEN' make localstack-eks-up
+make localstack-eks-create
+make localstack-eks-deploy
+kubectl get nodes
+kubectl get pods -n enterprise-devops-blogging-local
+```
+
+If EKS is not included in your LocalStack license, use minikube or kind above.
+
+Deploy:
+
+```bash
+helm upgrade --install enterprise-devops-blogging-platform kubernetes/helm/enterprise-devops-blogging-platform \
+  --namespace enterprise-devops-blogging-prod \
+  --create-namespace \
+  -f kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml \
+  --set image.repository=REGISTRY_URL/enterprise-devops-blogging-platform \
+  --set image.tag=latest
+```
+
+Inspect:
+
+```bash
+kubectl get pods -n enterprise-devops-blogging-prod
+kubectl get svc -n enterprise-devops-blogging-prod
+kubectl get ingress -n enterprise-devops-blogging-prod
+kubectl logs -n enterprise-devops-blogging-prod deployment/enterprise-devops-blogging-platform
+```
+
+Ingress is generic and defaults to class `nginx`. You can use NGINX Ingress, Traefik, HAProxy, or another ingress controller by changing Helm values.
+
+## Optional Argo CD GitOps
+
+Argo CD can sync the Helm chart from Git into any Kubernetes cluster.
+
+Replace placeholders in `kubernetes/argocd/application.yaml`:
+
+- `YOUR_GITHUB_REPO_URL`
+- `YOUR_TARGET_NAMESPACE`
+- `GITOPS_TARGET_REVISION`
+- `HELM_VALUES_FILE`
+- `IMAGE_REPOSITORY`
+- `IMAGE_TAG`
+
+Apply:
+
+```bash
+kubectl create namespace argocd
+kubectl apply -f kubernetes/argocd/projects/enterprise-devops-project.yaml
+kubectl apply -f kubernetes/argocd/application.yaml
+```
+
+For multi-environment GitOps:
+
+```bash
+kubectl apply -f kubernetes/argocd/app-of-apps.yaml
+```
+
+Use either the single Application or App-of-Apps for a given environment.
 
 ## Jenkins CI/CD
 
 Jenkins remains the main CI/CD tool. The pipeline performs:
 
 - Checkout
-- Environment variable validation
-- Maven clean compile
-- Maven test
-- SonarQube analysis
-- Quality Gate
+- Environment validation
+- Maven compile
+- Maven tests
+- SonarQube analysis and quality gate
 - Trivy filesystem scan
 - Maven package
 - Docker build
 - Trivy image scan
-- Login to AWS ECR
-- Push Docker image to ECR
-- Generate Helm image values
-- Validate Helm/Kubernetes manifests
-- Apply or register Argo CD Application
-- Verify Argo CD Application
+- Generic registry login and push
+- Helm lint and template validation
+- Optional Argo CD registration and sync
 - Optional smoke test against `/actuator/health`
-- Archive reports and send email notification
+- Optional rollback using Argo CD history
 
 Required Jenkins tools/plugins:
 
 - JDK tool named `jdk17`
-- Sonar scanner tool named `sonar-scanner`
+- Docker CLI
+- kubectl configured with a working context
+- Helm
+- Trivy
 - SonarQube server config named `sonar`
 - Sonar token credential ID `sonar-token`
-- Docker CLI available on the agent
-- AWS CLI available on the agent
-- kubectl available on the agent
-- Helm available on the agent
-- Trivy available on the agent
 - Email Extension plugin if email notifications are used
+- Slack plugin if Slack notifications are used
 
 Required Jenkins environment variables:
 
 ```bash
-AWS_ACCOUNT_ID=123456789012
-AWS_REGION=ap-southeast-1
-ECR_REPOSITORY=mostafa-mansor-blogging-app
-EKS_CLUSTER_NAME=mostafa-mansor-eldefrawy-cluster
+REGISTRY_URL=registry.example.com
+IMAGE_REPOSITORY=registry.example.com/enterprise-devops-blogging-platform
 GITHUB_REPO_URL=https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
-TARGET_NAMESPACE=blogging
+TARGET_NAMESPACE=enterprise-devops-blogging-prod
 ```
 
 Optional Jenkins environment variables:
 
 ```bash
-SMOKE_TEST_URL=http://your-load-balancer-or-ingress
+REGISTRY_CREDENTIALS_ID=registry-credentials
+REGISTRY_USERNAME=registry-user
+REGISTRY_PASSWORD=registry-password
+IMAGE_TAG=latest
+KUBE_CONTEXT=your-kubernetes-context
+HELM_VALUES_FILE=kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml
+GITOPS_TARGET_REVISION=main
+ARGOCD_SERVER=argocd.example.com
+ARGOCD_AUTH_TOKEN=argocd-token
+SMOKE_TEST_URL=http://your-ingress-host
 EMAIL_RECIPIENTS=mostafa.mansor.eldefrawy@example.com
+SLACK_CHANNEL=#deployments
+USE_LOCALSTACK=false
+AWS_REGION=us-east-1
+AWS_ENDPOINT_URL=http://localhost:4566
+RUN_LOCALSTACK_COMPOSE_TEST=true
+RUN_LOCAL_K8S_VALIDATION=false
+RUN_ARGOCD_LOCALSTACK=false
 ```
 
-Jenkins AWS credentials should be configured using the standard AWS CLI environment on the agent, an instance profile, or Jenkins credentials that export `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+When `USE_LOCALSTACK=true`, Jenkins uses LocalStack endpoints and `values-localstack.yaml`, skips Argo CD by default, and does not push to any registry unless `LOCALSTACK_PUSH_IMAGE=true`.
+By default, Jenkins local mode builds and validates the image locally without pushing it. Set `LOCALSTACK_PUSH_IMAGE=true` only when your LocalStack license includes ECR.
 
-## Terraform EKS
+## Architecture Documentation
 
-Terraform files are in `EKS_Terraform/`. They are the infrastructure layer and should not be removed when using Argo CD.
+See:
 
-Current Terraform creates:
-
-- VPC
-- Public subnets
-- Internet gateway
-- Route table
-- Security groups
-- EKS cluster
-- EKS node group
-- IAM roles and policy attachments
-
-Run:
-
-```bash
-cd EKS_Terraform
-terraform init
-terraform plan
-terraform apply
-aws eks update-kubeconfig --region ap-southeast-1 --name mostafa-mansor-eldefrawy-cluster
-```
-
-Terraform currently does not create the ECR repository. Create it separately unless you add an ECR resource:
-
-```bash
-aws ecr create-repository \
-  --repository-name mostafa-mansor-blogging-app \
-  --region ap-southeast-1
-```
-
-Terraform variable:
-
-```bash
-ssh_key_name=hsms-stg-common
-```
-
-Override it with:
-
-```bash
-terraform apply -var='ssh_key_name=YOUR_EC2_KEY_PAIR_NAME'
+```text
+docs/standalone-kubernetes-architecture.md
+docs/localstack.md
+kubernetes/README.md
 ```
 
 ## Validation Commands
@@ -375,16 +444,21 @@ git status
 ./mvnw -version
 ./mvnw clean test
 ./mvnw clean package
-docker build -t mostafa-mansor-blogging-app:local .
+docker build -t enterprise-devops-blogging-platform:local .
 docker compose config
 docker compose up -d --build
 curl -f http://localhost:8080/actuator/health
 docker compose logs app
 docker compose down -v
-helm lint helm/mostafa-mansor-blogging-app
-helm template mostafa-mansor-blogging-app helm/mostafa-mansor-blogging-app
-kubectl apply --dry-run=client -f argocd/application.yaml
+docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d
+scripts/localstack/bootstrap.sh
+helm lint kubernetes/helm/enterprise-devops-blogging-platform
+helm lint kubernetes/helm/enterprise-devops-blogging-platform -f kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml
+helm template enterprise-devops-blogging-platform kubernetes/helm/enterprise-devops-blogging-platform -f kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml
+kubectl apply --dry-run=client -f kubernetes/argocd/application.yaml
 ```
+
+The Argo CD dry-run command requires the Argo CD `Application` CRD to be installed in the current cluster.
 
 ## Troubleshooting
 
@@ -392,6 +466,7 @@ kubectl apply --dry-run=client -f argocd/application.yaml
 - If the app fails locally with database errors, confirm PostgreSQL is running and the `DB_*` values match.
 - If Docker Compose starts PostgreSQL but the app cannot connect, check `docker compose logs postgres` and `docker compose logs app`.
 - If Kubernetes probes fail, check `/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness`.
-- If Argo CD is not syncing, verify the repo URL, chart path, namespace, and image values in `argocd/application.yaml`.
-- If EKS nodes cannot pull images, confirm the ECR repository exists and the node role has ECR read access.
-- If Jenkins fails before deployment, check required environment variables and installed CLI tools on the agent.
+- If image pull fails in Kubernetes, check `image.repository`, `image.tag`, and registry credentials.
+- If Argo CD is not syncing, verify the repo URL, chart path, namespace, and image values.
+- If ingress does not work, verify the installed ingress controller and `ingress.className`.
+- If LocalStack bootstrap fails, confirm `http://localhost:4566/_localstack/health` is reachable and the AWS CLI or `awslocal` is installed.

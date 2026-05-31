@@ -1,0 +1,41 @@
+replicaCount: 1
+
+image:
+  pullPolicy: IfNotPresent
+
+config:
+  springProfilesActive: k8s
+  jpaDdlAuto: update
+
+database:
+  host: postgres.dev.svc.cluster.local
+  port: "5432"
+  name: blogging_app_dev
+  username: blogging_app
+  existingSecret: enterprise-devops-blogging-platform-db
+  passwordKey: DB_PASSWORD
+
+ingress:
+  enabled: true
+  hosts:
+    - host: dev.enterprise-devops-blogging.local
+      paths:
+        - path: /
+          pathType: Prefix
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
+
+networkPolicy:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

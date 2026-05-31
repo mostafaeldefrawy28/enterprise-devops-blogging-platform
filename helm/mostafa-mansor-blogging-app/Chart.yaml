@@ -1,6 +1,0 @@
-apiVersion: v2
-name: mostafa-mansor-blogging-app
-description: Helm chart for Mostafa Mansor ElDefrawy Blogging App
-type: application
-version: 0.1.0
-appVersion: "0.0.3"
