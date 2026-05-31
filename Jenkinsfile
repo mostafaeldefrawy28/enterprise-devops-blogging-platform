@@ -44,8 +44,7 @@ pipeline {
             steps {
                 script {
                     def jdkHome = tool name: env.JDK_TOOL_NAME, type: 'jdk'
-                    env.JAVA_HOME = jdkHome
-                    env.PATH = "${jdkHome}/bin:${env.PATH}"
+                    env.JDK_HOME = jdkHome
 
                     env.USE_LOCALSTACK_EFFECTIVE = (env.USE_LOCALSTACK ?: 'false').trim().equalsIgnoreCase('true') ? 'true' : 'false'
                     def localstackMode = env.USE_LOCALSTACK_EFFECTIVE == 'true'
@@ -107,33 +106,42 @@ pipeline {
                         ?: (params.TARGET_ENV == 'dev' ? 'develop' : 'main')
                     env.SMOKE_URL = params.SMOKE_TEST_URL_OVERRIDE?.trim() ?: env.SMOKE_TEST_URL
 
-                    sh '''
-                        set -eu
-                        echo "JAVA_HOME=$JAVA_HOME"
-                        which java
-                        java -version
-                        java_major="$(java -version 2>&1 | awk -F[\\\".] '/version/ {print $2; exit}')"
-                        test "$java_major" = "17" || {
-                          echo "Java 17 is required on the Jenkins agent. Current major version: ${java_major:-unknown}" >&2
-                          exit 1
-                        }
-                        test -x ./mvnw
-                        test -f "$VALUES_FILE"
-                        mkdir -p build/reports
-                        if [ "${USE_LOCALSTACK_EFFECTIVE:-false}" != "true" ] || [ "${RUN_LOCAL_K8S_VALIDATION:-false}" = "true" ]; then
-                          kubectl config current-context
-                          if [ -n "${KUBE_CONTEXT:-}" ]; then
-                            kubectl config use-context "$KUBE_CONTEXT"
-                          fi
-                        fi
-                    '''
+                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                        sh '''
+                            set -eu
+                            echo "JAVA_HOME=$JAVA_HOME"
+                            which java
+                            java -version
+                            java_major="$(java -version 2>&1 | awk -F[\\\".] '/version/ {print $2; exit}')"
+                            test "$java_major" = "17" || {
+                              echo "Java 17 is required on the Jenkins agent. Current major version: ${java_major:-unknown}" >&2
+                              exit 1
+                            }
+                            test -x ./mvnw
+                            test -f "$VALUES_FILE"
+                            mkdir -p build/reports
+                            if [ "${USE_LOCALSTACK_EFFECTIVE:-false}" != "true" ] || [ "${RUN_LOCAL_K8S_VALIDATION:-false}" = "true" ]; then
+                              kubectl config current-context
+                              if [ -n "${KUBE_CONTEXT:-}" ]; then
+                                kubectl config use-context "$KUBE_CONTEXT"
+                              fi
+                            fi
+                        '''
+                    }
                 }
             }
         }
 
         stage('Maven Clean Compile') {
             steps {
-                sh './mvnw -B clean compile'
+                script {
+                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                        sh '''
+                            java -version
+                            ./mvnw -B clean compile
+                        '''
+                    }
+                }
             }
         }
 
@@ -141,7 +149,14 @@ pipeline {
             parallel {
                 stage('Maven Test') {
                     steps {
-                        sh './mvnw -B test'
+                        script {
+                            withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                                sh '''
+                                    java -version
+                                    ./mvnw -B test
+                                '''
+                            }
+                        }
                     }
                     post {
                         always {
@@ -168,11 +183,16 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv(env.SONARQUBE_ENV) {
-                    sh '''
-                        ./mvnw -B sonar:sonar \
-                          -Dsonar.projectKey=enterprise-devops-blogging-platform \
-                          -Dsonar.projectName="Enterprise DevOps Blogging Platform"
-                    '''
+                    script {
+                        withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                            sh '''
+                                java -version
+                                ./mvnw -B sonar:sonar \
+                                  -Dsonar.projectKey=enterprise-devops-blogging-platform \
+                                  -Dsonar.projectName="Enterprise DevOps Blogging Platform"
+                            '''
+                        }
+                    }
                 }
             }
         }
@@ -187,7 +207,14 @@ pipeline {
 
         stage('Maven Package') {
             steps {
-                sh './mvnw -B clean package'
+                script {
+                    withEnv(["JAVA_HOME=${env.JDK_HOME}", "PATH+JDK=${env.JDK_HOME}/bin"]) {
+                        sh '''
+                            java -version
+                            ./mvnw -B clean package
+                        '''
+                    }
+                }
             }
         }
 

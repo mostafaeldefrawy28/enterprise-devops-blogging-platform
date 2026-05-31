@@ -382,7 +382,7 @@ Jenkins remains the main CI/CD tool. The pipeline performs:
 
 Required Jenkins agent tools/plugins:
 
-- Jenkins JDK tool named `jdk17`; the pipeline sets `JAVA_HOME` and `PATH` from this tool
+- Jenkins JDK tool named `jdk17`; the pipeline uses `withEnv` and `PATH+JDK` so Maven runs with Java 17 even if the agent default Java is newer
 - Docker CLI
 - kubectl configured with a working context
 - Helm
