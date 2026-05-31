@@ -363,70 +363,43 @@ Use either the single Application or App-of-Apps for a given environment.
 
 ## Jenkins CI/CD
 
-Jenkins remains the main CI/CD tool. The pipeline performs:
+Jenkins remains the main CI tool. The default pipeline is intentionally simple and avoids production deployment steps unless you explicitly enable them:
 
 - Checkout
-- Environment validation
-- Maven compile
+- Java 17 validation
 - Maven tests
-- SonarQube analysis and quality gate
-- Trivy filesystem scan
 - Maven package
-- Docker build
-- Trivy image scan
-- Generic registry login and push
-- Helm lint and template validation
-- Optional Argo CD registration and sync
-- Optional smoke test against `/actuator/health`
-- Optional rollback using Argo CD history
+- Optional Docker build
+- Optional Helm lint/template validation
+- Optional Trivy filesystem scan
+- Optional Docker Compose + LocalStack smoke test
+- Optional Docker image push
 
 Required Jenkins agent tools/plugins:
 
-- Jenkins JDK tool named `jdk17`; the pipeline sets `JAVA_HOME` and prepends `${JAVA_HOME}/bin` to `PATH` so Maven runs with Java 17 even if the agent default Java is newer
-- Docker CLI
-- kubectl configured with a working context
-- Helm
-- Trivy
-- SonarQube server config named `sonar`
-- Sonar token credential ID `sonar-token`
-- Optional: AnsiColor plugin if you want colored logs, but the Jenkinsfile does not require it
-- Email Extension plugin if email notifications are used
-- Slack plugin if Slack notifications are used
+- Java 17 installed at `/usr/lib/jvm/java-17-openjdk-amd64`, or override `JAVA17_HOME`.
+- Docker CLI only if `RUN_DOCKER_BUILD`, `RUN_LOCALSTACK_COMPOSE`, or `PUSH_IMAGE` is enabled.
+- Helm only if `RUN_HELM_VALIDATE` is enabled.
+- Trivy only if `RUN_TRIVY_SCAN` is enabled.
 
-Default Jenkins environment values are already set for the GitLab project in the `Jenkinsfile`. Override them from the Jenkins job only when needed:
+Useful Jenkins parameters:
 
 ```bash
-REGISTRY_URL=registry.gitlab.com
-GITOPS_REPO_URL=https://gitlab.com/defo14/fullstack-blogging-app.git
-TARGET_NAMESPACE=fullstack-blogging-app
-IMAGE_REPOSITORY=registry.gitlab.com/defo14/fullstack-blogging-app/enterprise-devops-blogging-platform
+RUN_DOCKER_BUILD=false
+RUN_HELM_VALIDATE=true
+RUN_TRIVY_SCAN=false
+RUN_LOCALSTACK_COMPOSE=false
+PUSH_IMAGE=false
+IMAGE_TAG_OVERRIDE=
 ```
 
-Optional Jenkins environment variables:
+Useful Jenkins environment overrides:
 
 ```bash
-REGISTRY_CREDENTIALS_ID=registry-credentials
-REGISTRY_USERNAME=registry-user
-REGISTRY_PASSWORD=registry-password
-IMAGE_TAG=latest
-KUBE_CONTEXT=your-kubernetes-context
-HELM_VALUES_FILE=kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml
-GITOPS_TARGET_REVISION=main
-ARGOCD_SERVER=argocd.example.com
-ARGOCD_AUTH_TOKEN=argocd-token
-SMOKE_TEST_URL=http://your-ingress-host
-EMAIL_RECIPIENTS=mostafa.mansor.eldefrawy@example.com
-SLACK_CHANNEL=#deployments
-USE_LOCALSTACK=false
-AWS_REGION=us-east-1
-AWS_ENDPOINT_URL=http://localhost:4566
-RUN_LOCALSTACK_COMPOSE_TEST=true
-RUN_LOCAL_K8S_VALIDATION=false
-RUN_ARGOCD_LOCALSTACK=false
+JAVA17_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+IMAGE_REPOSITORY=enterprise-devops-blogging-platform
+HELM_VALUES_FILE=kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml
 ```
-
-When `USE_LOCALSTACK=true`, Jenkins uses LocalStack endpoints and `values-localstack.yaml`, skips Argo CD by default, and does not push to any registry unless `LOCALSTACK_PUSH_IMAGE=true`.
-By default, Jenkins local mode builds and validates the image locally without pushing it. Set `LOCALSTACK_PUSH_IMAGE=true` only when your LocalStack license includes ECR.
 
 ## Architecture Documentation
 
