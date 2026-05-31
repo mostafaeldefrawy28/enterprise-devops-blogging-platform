@@ -372,12 +372,11 @@ Jenkins remains the main CI tool. The default pipeline is intentionally simple a
 - Optional Docker build
 - Optional Helm lint/template validation
 - Optional Trivy filesystem scan
-- Optional Docker image push
 
 Required Jenkins agent tools/plugins:
 
 - Java 17 installed at `/usr/lib/jvm/java-17-openjdk-amd64`, or override `JAVA17_HOME`.
-- Docker CLI only if `RUN_DOCKER_BUILD` or `PUSH_IMAGE` is enabled.
+- Docker CLI only if `RUN_DOCKER_BUILD` is enabled.
 - Helm only if `RUN_HELM_VALIDATE` is enabled.
 - Trivy only if `RUN_TRIVY_SCAN` is enabled.
 
@@ -387,7 +386,6 @@ Useful Jenkins parameters:
 RUN_DOCKER_BUILD=false
 RUN_HELM_VALIDATE=true
 RUN_TRIVY_SCAN=false
-PUSH_IMAGE=false
 IMAGE_TAG_OVERRIDE=
 ```
 

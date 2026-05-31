@@ -12,7 +12,6 @@ pipeline {
         booleanParam(name: 'RUN_DOCKER_BUILD', defaultValue: false, description: 'Build the Docker image if Docker is available.')
         booleanParam(name: 'RUN_HELM_VALIDATE', defaultValue: true, description: 'Lint and render the Helm chart if Helm is available.')
         booleanParam(name: 'RUN_TRIVY_SCAN', defaultValue: false, description: 'Run Trivy filesystem scan if Trivy is available.')
-        booleanParam(name: 'PUSH_IMAGE', defaultValue: false, description: 'Push Docker image. Requires registry login/credentials.')
         string(name: 'IMAGE_TAG_OVERRIDE', defaultValue: '', description: 'Optional Docker image tag.')
     }
 
@@ -162,22 +161,6 @@ pipeline {
                     else
                       echo "Trivy is not installed on this Jenkins agent; skipping Trivy scan."
                     fi
-                '''
-            }
-        }
-
-        stage('Push Image') {
-            when {
-                expression { return params.PUSH_IMAGE }
-            }
-            steps {
-                sh '''
-                    set -eu
-                    if ! command -v docker >/dev/null 2>&1; then
-                      echo "Docker CLI is not installed; cannot push image."
-                      exit 1
-                    fi
-                    docker push "$IMAGE_URI"
                 '''
             }
         }
