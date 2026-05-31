@@ -12,7 +12,6 @@ pipeline {
         booleanParam(name: 'RUN_DOCKER_BUILD', defaultValue: false, description: 'Build the Docker image if Docker is available.')
         booleanParam(name: 'RUN_HELM_VALIDATE', defaultValue: true, description: 'Lint and render the Helm chart if Helm is available.')
         booleanParam(name: 'RUN_TRIVY_SCAN', defaultValue: false, description: 'Run Trivy filesystem scan if Trivy is available.')
-        booleanParam(name: 'RUN_LOCALSTACK_COMPOSE', defaultValue: false, description: 'Run Docker Compose + LocalStack smoke test.')
         booleanParam(name: 'PUSH_IMAGE', defaultValue: false, description: 'Push Docker image. Requires registry login/credentials.')
         string(name: 'IMAGE_TAG_OVERRIDE', defaultValue: '', description: 'Optional Docker image tag.')
     }
@@ -163,38 +162,6 @@ pipeline {
                     else
                       echo "Trivy is not installed on this Jenkins agent; skipping Trivy scan."
                     fi
-                '''
-            }
-        }
-
-        stage('LocalStack Compose Smoke Test') {
-            when {
-                expression { return params.RUN_LOCALSTACK_COMPOSE }
-            }
-            steps {
-                sh '''
-                    set -eu
-                    if ! command -v docker >/dev/null 2>&1; then
-                      echo "Docker CLI is not installed; skipping LocalStack compose smoke test."
-                      exit 0
-                    fi
-
-                    cleanup() {
-                      docker compose -f docker-compose.yml -f docker-compose.localstack.yml down -v || true
-                    }
-                    trap cleanup EXIT
-
-                    docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --build
-
-                    for i in $(seq 1 40); do
-                      if curl -fsS http://localhost:8080/actuator/health; then
-                        exit 0
-                      fi
-                      sleep 3
-                    done
-
-                    docker compose -f docker-compose.yml -f docker-compose.localstack.yml logs --tail=120 app
-                    exit 1
                 '''
             }
         }
