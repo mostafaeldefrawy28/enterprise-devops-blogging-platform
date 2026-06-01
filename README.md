@@ -369,6 +369,7 @@ Jenkins remains the main CI tool. The default pipeline is intentionally simple a
 - Java 17 validation
 - Maven tests
 - Maven package
+- Optional SonarQube analysis
 - Optional Docker build
 - Optional Helm lint/template validation
 - Optional Trivy filesystem scan
@@ -376,6 +377,7 @@ Jenkins remains the main CI tool. The default pipeline is intentionally simple a
 Required Jenkins agent tools/plugins:
 
 - Java 17 installed at `/usr/lib/jvm/java-17-openjdk-amd64`, or override `JAVA17_HOME`.
+- Jenkins Credentials Binding support for SonarQube token injection when `RUN_SONAR_ANALYSIS=true`.
 - Docker CLI only if `RUN_DOCKER_BUILD` is enabled.
 - Helm only if `RUN_HELM_VALIDATE` is enabled.
 - Trivy only if `RUN_TRIVY_SCAN` is enabled.
@@ -385,6 +387,7 @@ Useful Jenkins parameters:
 ```bash
 RUN_DOCKER_BUILD=false
 RUN_HELM_VALIDATE=true
+RUN_SONAR_ANALYSIS=false
 RUN_TRIVY_SCAN=false
 IMAGE_TAG_OVERRIDE=
 ```
@@ -395,7 +398,11 @@ Useful Jenkins environment overrides:
 JAVA17_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 IMAGE_REPOSITORY=enterprise-devops-blogging-platform
 HELM_VALUES_FILE=kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml
+SONAR_HOST_URL=http://localhost:9000
+SONAR_TOKEN_CREDENTIAL_ID=sonar-token
 ```
+
+To enable SonarQube analysis, create a Jenkins `Secret text` credential with ID `sonar-token`, set `SONAR_HOST_URL` to your SonarQube server, then run the job with `RUN_SONAR_ANALYSIS=true`. The Maven build publishes JaCoCo coverage from `target/site/jacoco/jacoco.xml`.
 
 ## Architecture Documentation
 

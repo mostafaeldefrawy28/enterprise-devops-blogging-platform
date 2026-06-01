@@ -11,6 +11,7 @@ pipeline {
     parameters {
         booleanParam(name: 'RUN_DOCKER_BUILD', defaultValue: false, description: 'Build the Docker image if Docker is available.')
         booleanParam(name: 'RUN_HELM_VALIDATE', defaultValue: true, description: 'Lint and render the Helm chart if Helm is available.')
+        booleanParam(name: 'RUN_SONAR_ANALYSIS', defaultValue: false, description: 'Run SonarQube analysis. Requires SONAR_HOST_URL and sonar-token credential.')
         booleanParam(name: 'RUN_TRIVY_SCAN', defaultValue: false, description: 'Run Trivy filesystem scan if Trivy is available.')
         string(name: 'IMAGE_TAG_OVERRIDE', defaultValue: '', description: 'Optional Docker image tag.')
     }
@@ -21,6 +22,8 @@ pipeline {
         HELM_CHART_PATH = 'kubernetes/helm/enterprise-devops-blogging-platform'
         HELM_VALUES_FILE = 'kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml'
         IMAGE_REPOSITORY = 'enterprise-devops-blogging-platform'
+        SONAR_HOST_URL = 'http://localhost:9000'
+        SONAR_TOKEN_CREDENTIAL_ID = 'sonar-token'
     }
 
     stages {
@@ -113,6 +116,30 @@ pipeline {
                     export PATH="$JAVA_HOME/bin:$PATH"
                     ./mvnw -B -DskipTests package
                 '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            when {
+                expression { return params.RUN_SONAR_ANALYSIS }
+            }
+            steps {
+                withCredentials([string(credentialsId: env.SONAR_TOKEN_CREDENTIAL_ID, variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        set -eu
+                        export JAVA_HOME="$ACTIVE_JAVA_HOME"
+                        export PATH="$JAVA_HOME/bin:$PATH"
+
+                        if [ -z "${SONAR_HOST_URL:-}" ]; then
+                          echo "SONAR_HOST_URL is required when RUN_SONAR_ANALYSIS=true." >&2
+                          exit 1
+                        fi
+
+                        ./mvnw -B sonar:sonar \
+                          -Dsonar.host.url="$SONAR_HOST_URL" \
+                          -Dsonar.token="$SONAR_TOKEN"
+                    '''
+                }
             }
         }
 
