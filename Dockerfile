@@ -13,7 +13,7 @@ FROM eclipse-temurin:17-jre-alpine
 LABEL org.opencontainers.image.title="Enterprise DevOps Blogging Platform"
 LABEL org.opencontainers.image.description="Spring Boot blogging application packaged for Docker and standalone Kubernetes"
 LABEL org.opencontainers.image.authors="Mostafa Mansor ElDefrawy"
-LABEL org.opencontainers.image.source="https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git"
+LABEL org.opencontainers.image.source="https://github.com/mostafaeldefrawy28/enterprise-devops-blogging-platform"
 
 ENV APP_HOME=/app
 ENV SERVER_PORT=8080

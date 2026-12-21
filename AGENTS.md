@@ -2,7 +2,7 @@
 
 ## What this repository is
 
-Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 3.5.14 application on Java 17 (Thymeleaf, Spring Security, JPA, Maven wrapper) packaged for Docker, Kubernetes and Jenkins. The image is a multi-stage build on `eclipse-temurin:17-jdk-alpine` then `17-jre-alpine`, running as non-root `spring` (uid 1000) on port 8080. Local runs use Docker Compose with PostgreSQL; `kubernetes/helm/enterprise-devops-blogging-platform` is the chart, `kubernetes/examples` holds placeholder manifests, `kubernetes/argocd` the Argo CD wiring, and the Makefile drives LocalStack, kind, minikube and Helm flows. CI is a `Jenkinsfile`. There is no GitLab or GitHub workflow.
+Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 3.5.14 application on Java 17 (Thymeleaf, Spring Security, JPA, Maven wrapper) packaged for Docker, Kubernetes and Jenkins. The image is a multi-stage build on `eclipse-temurin:17-jdk-alpine` then `17-jre-alpine`, running as non-root `spring` (uid 1000) on port 8080. Local runs use Docker Compose with PostgreSQL; `kubernetes/helm/enterprise-devops-blogging-platform` is the chart, `kubernetes/examples` holds placeholder manifests, `kubernetes/argocd` the Argo CD wiring, and the Makefile drives LocalStack, kind, minikube and Helm flows. CI on GitHub is `.github/workflows/ci.yml` (validation only: tests, package, Docker build, Helm lint/template). The `Jenkinsfile` remains as a self-hosted alternative.
 
 ## Hard rules
 

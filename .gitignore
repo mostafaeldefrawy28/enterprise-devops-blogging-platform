@@ -12,3 +12,12 @@ target/
 crash.log
 trivy-*.html
 helm-rendered.yaml
+
+.env.*
+!.env.example
+!.env.localstack.example
+build/
+*.log
+.vscode/
+.sonar/
+hs_err_pid*

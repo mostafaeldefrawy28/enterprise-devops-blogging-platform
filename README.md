@@ -363,7 +363,7 @@ Use either the single Application or App-of-Apps for a given environment.
 
 ## Jenkins CI/CD
 
-Jenkins remains the main CI tool. The default pipeline is intentionally simple and avoids production deployment steps unless you explicitly enable them:
+GitHub Actions (`.github/workflows/ci.yml`) is the main CI on GitHub, running tests, packaging, a Docker build and Helm lint/template on every push and pull request. Jenkins remains available as a self-hosted alternative. The default pipeline is intentionally simple and avoids production deployment steps unless you explicitly enable them:
 
 - Checkout
 - Java 17 validation

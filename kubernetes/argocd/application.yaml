@@ -13,8 +13,8 @@ metadata:
 spec:
   project: enterprise-devops-platform
   source:
-    repoURL: YOUR_GITHUB_REPO_URL
-    targetRevision: GITOPS_TARGET_REVISION
+    repoURL: https://github.com/mostafaeldefrawy28/enterprise-devops-blogging-platform.git
+    targetRevision: main
     path: kubernetes/helm/enterprise-devops-blogging-platform
     helm:
       releaseName: enterprise-devops-blogging-platform
