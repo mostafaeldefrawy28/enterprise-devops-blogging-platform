@@ -1,5 +1,7 @@
 # Enterprise DevOps Blogging Platform
 
+[![CI](https://github.com/mostafaeldefrawy28/enterprise-devops-blogging-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/mostafaeldefrawy28/enterprise-devops-blogging-platform/actions/workflows/ci.yml)
+
 <div align="center">
   <h1>EDBP</h1>
   <h2>Enterprise DevOps Blogging Platform</h2>
