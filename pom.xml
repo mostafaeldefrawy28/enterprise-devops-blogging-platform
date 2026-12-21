@@ -34,7 +34,7 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
-		<jacoco.version>0.8.8</jacoco.version>
+		<jacoco.version>0.8.16</jacoco.version>
 		<tomcat.version>10.1.55</tomcat.version>
 		<sonar.projectKey>enterprise-devops-blogging-platform</sonar.projectKey>
 		<sonar.projectName>Enterprise DevOps Blogging Platform</sonar.projectName>
