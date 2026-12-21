@@ -6,8 +6,8 @@ Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 3.5.14 application on 
 
 ## Hard rules
 
-- CI is Jenkins. Do not add `.gitlab-ci.yml` or `.github/workflows` without asking; the Jenkinsfile is the pipeline.
-- Two placeholders are still unfilled and must not be copied further: `org.opencontainers.image.source` in the `Dockerfile` and `GITHUB_REPO_URL` in `.env.example` both say `https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git`. Replace them with the real URL rather than duplicating the stub.
+- GitHub Actions CI (.github/workflows/ci.yml) is validation-only; the Jenkinsfile is the self-hosted pipeline. Keep both in step.
+- Dockerfile org.opencontainers.image.source and .env.example GITHUB_REPO_URL hold the real GitHub URL; keep them that way.
 - Every credential is a placeholder: `DB_PASSWORD=change_me` in Compose and `.env.example`, `POSTGRES_PASSWORD=replace-me`, `AWS_ACCESS_KEY_ID=test` for LocalStack. Never commit a real value or a `.env`.
 - `archive/` holds superseded material (an older AWS EKS Terraform attempt). Read it if useful; do not resurrect it or edit it as part of current work.
 - `kubernetes/examples/*.yaml` are templates. Keep them free of real hosts, passwords and account ids.
