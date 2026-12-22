@@ -10,9 +10,9 @@ namespace:
   annotations: {}
 
 image:
-  repository: registry.example.com/enterprise-devops-blogging-platform
+  repository: ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform
   tag: latest
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
 
 imagePullSecrets: []
 nameOverride: ""
@@ -71,6 +71,7 @@ config:
   jpaDdlAuto: validate
 
 database:
+  # Example host: replace with the reachable PostgreSQL endpoint.
   host: postgres.example.com
   port: "5432"
   name: blogging_app

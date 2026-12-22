@@ -34,3 +34,25 @@ jobs:
         run: |
           helm lint kubernetes/helm/enterprise-devops-blogging-platform
           helm template enterprise-devops-blogging-platform kubernetes/helm/enterprise-devops-blogging-platform > /dev/null
+          helm lint kubernetes/helm/enterprise-devops-blogging-platform -f kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml
+          helm template enterprise-devops-blogging-platform kubernetes/helm/enterprise-devops-blogging-platform -f kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml --namespace blogging-platform > /dev/null
+
+  publish-ghcr:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish validated image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$IMAGE:sha-$GITHUB_SHA" -t "$IMAGE:latest" .
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:latest"

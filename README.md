@@ -91,13 +91,13 @@ JPA_DDL_AUTO=update
 Deployment variables:
 
 ```bash
-REGISTRY_URL=registry.example.com
+REGISTRY_URL=ghcr.io
 REGISTRY_USERNAME=
 REGISTRY_PASSWORD=
-IMAGE_REPOSITORY=registry.example.com/enterprise-devops-blogging-platform
+IMAGE_REPOSITORY=ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform
 IMAGE_TAG=latest
 KUBE_CONTEXT=
-TARGET_NAMESPACE=enterprise-devops-blogging-prod
+TARGET_NAMESPACE=blogging-platform
 POSTGRES_HOST=postgres.example.com
 POSTGRES_PORT=5432
 POSTGRES_DB=blogging_app
@@ -338,14 +338,13 @@ Ingress is generic and defaults to class `nginx`. You can use NGINX Ingress, Tra
 
 Argo CD can sync the Helm chart from Git into any Kubernetes cluster.
 
-Replace placeholders in `kubernetes/argocd/application.yaml`:
+The single Application is configured for this GitHub repository, `main`, the Helm chart with `values-prod.yaml`, and namespace `blogging-platform`. The AppProject authorizes this namespace.
 
-- `YOUR_GITHUB_REPO_URL`
-- `YOUR_TARGET_NAMESPACE`
-- `GITOPS_TARGET_REVISION`
-- `HELM_VALUES_FILE`
-- `IMAGE_REPOSITORY`
-- `IMAGE_TAG`
+GitHub Actions publishes to `ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform` after successful validation on a push to `main`. Each image receives `sha-<full-commit-sha>` and the moving `latest` tag. Pull requests validate only. The first main run must publish the image before the cluster can pull it.
+
+Before applying, replace the example PostgreSQL hostname and ingress/TLS hosts in `values-prod.yaml` with your database endpoint and **replace with your domain**. Configure the existing database password Secret (`enterprise-devops-blogging-platform-db`, key `DB_PASSWORD`), TLS Secret, and database CIDR for the target cluster. If the GHCR package is private, configure a registry pull Secret and `imagePullSecrets`.
+
+The example Application follows `latest` with `Always` pull policy; a new tag alone does not restart existing pods. For reproducible releases, select a published `sha-<full-commit-sha>` as the Application's `image.tag` parameter (or `image.tag` in values when using Helm directly) and commit that change for Argo CD to reconcile.
 
 Apply:
 
@@ -361,7 +360,7 @@ For multi-environment GitOps:
 kubectl apply -f kubernetes/argocd/app-of-apps.yaml
 ```
 
-Use either the single Application or App-of-Apps for a given environment.
+Use either the single Application or App-of-Apps for a given environment. The optional dev Application expects a `develop` branch; create it or select the intended existing branch before applying App-of-Apps.
 
 ## Jenkins CI/CD
 

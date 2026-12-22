@@ -1,15 +1,16 @@
 replicaCount: 3
 
 image:
-  repository: registry.example.com/enterprise-devops-blogging-platform
+  repository: ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform
   tag: latest
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
 
 config:
   springProfilesActive: k8s
   jpaDdlAuto: validate
 
 database:
+  # Example host: replace with your external PostgreSQL endpoint.
   host: postgres.prod.example.com
   port: "5432"
   name: blogging_app
@@ -19,6 +20,7 @@ database:
 
 ingress:
   enabled: true
+  # Example domain: replace both the ingress and TLS hosts with your domain.
   hosts:
     - host: enterprise-devops-blogging.example.com
       paths:

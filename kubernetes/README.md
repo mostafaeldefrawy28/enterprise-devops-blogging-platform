@@ -40,18 +40,18 @@ kubectl config current-context
 
 ## Configure Image Registry
 
-The default image value is a placeholder:
+The default image points to the GitHub Container Registry package published after successful CI on `main`:
 
 ```yaml
 image:
-  repository: registry.example.com/enterprise-devops-blogging-platform
+  repository: ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform
   tag: latest
 ```
 
 Override it during install:
 
 ```bash
---set image.repository=REGISTRY_URL/enterprise-devops-blogging-platform \
+--set image.repository=ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform \
 --set image.tag=latest
 ```
 
@@ -100,7 +100,7 @@ helm upgrade --install enterprise-devops-blogging-platform kubernetes/helm/enter
   --namespace enterprise-devops-blogging-prod \
   --create-namespace \
   -f kubernetes/helm/enterprise-devops-blogging-platform/values-prod.yaml \
-  --set image.repository=REGISTRY_URL/enterprise-devops-blogging-platform \
+  --set image.repository=ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform \
   --set image.tag=latest
 ```
 
@@ -131,14 +131,9 @@ make helm-localstack-health
 
 ## Deploy With Argo CD
 
-Argo CD is optional. Replace the placeholders in `kubernetes/argocd/application.yaml` before applying:
+Argo CD is optional. The single Application selects this repository's `main` branch, `values-prod.yaml`, `blogging-platform`, and the GHCR image. Before applying, set the PostgreSQL endpoint and database CIDR, replace the example ingress and TLS hosts with your domain, and provision database/TLS Secrets in `blogging-platform`. For a private GHCR package, configure an image pull Secret.
 
-- `YOUR_GITHUB_REPO_URL`
-- `YOUR_TARGET_NAMESPACE`
-- `GITOPS_TARGET_REVISION`
-- `HELM_VALUES_FILE`
-- `IMAGE_REPOSITORY`
-- `IMAGE_TAG`
+The main-only CI publishing job tags images `sha-<full-commit-sha>` and `latest`. Use a published SHA tag for reproducible deployments; the example `latest` uses `Always` but does not itself trigger a rollout of existing pods.
 
 ```bash
 kubectl create namespace argocd
@@ -148,7 +143,7 @@ kubectl apply -f kubernetes/argocd/application.yaml
 
 Validation note: `kubectl apply --dry-run=client -f kubernetes/argocd/application.yaml` requires the Argo CD `Application` CRD to already exist in the target cluster.
 
-For multi-environment GitOps, use the App-of-Apps entrypoint:
+For multi-environment GitOps, use the App-of-Apps entrypoint after creating the expected `develop` branch or selecting the intended dev revision:
 
 ```bash
 kubectl apply -f kubernetes/argocd/app-of-apps.yaml

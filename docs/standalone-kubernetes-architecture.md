@@ -87,7 +87,7 @@ Container image:
 
 ```yaml
 image:
-  repository: registry.example.com/enterprise-devops-blogging-platform
+  repository: ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform
   tag: latest
 ```
 
