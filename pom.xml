@@ -34,7 +34,7 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
-		<jacoco.version>0.8.8</jacoco.version>
+		<jacoco.version>0.8.16</jacoco.version>
 		<sonar.projectKey>enterprise-devops-blogging-platform</sonar.projectKey>
 		<sonar.projectName>Enterprise DevOps Blogging Platform</sonar.projectName>
 		<sonar.java.source>17</sonar.java.source>
@@ -71,7 +71,7 @@
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
-			<version>42.7.11</version>
+			<version>42.7.15</version>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>

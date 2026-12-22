@@ -17,8 +17,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -29,7 +29,7 @@ jobs:
         run: ./mvnw -B -DskipTests package
       - name: Docker build
         run: docker build -t enterprise-devops-blogging-platform:ci .
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
       - name: Helm lint and template
         run: |
           helm lint kubernetes/helm/enterprise-devops-blogging-platform
