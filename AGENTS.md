@@ -2,11 +2,11 @@
 
 ## What this repository is
 
-Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 3.5.14 application on Java 17 (Thymeleaf, Spring Security, JPA, Maven wrapper) packaged for Docker, Kubernetes and Jenkins. The image is a multi-stage build on `eclipse-temurin:17-jdk-alpine` then `17-jre-alpine`, running as non-root `spring` (uid 1000) on port 8080. Local runs use Docker Compose with PostgreSQL; `kubernetes/helm/enterprise-devops-blogging-platform` is the chart, `kubernetes/examples` holds placeholder manifests, `kubernetes/argocd` the Argo CD wiring, and the Makefile drives LocalStack, kind, minikube and Helm flows. CI on GitHub is `.github/workflows/ci.yml` (validation only: tests, package, Docker build, Helm lint/template). The `Jenkinsfile` remains as a self-hosted alternative.
+Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 4.2.1 application on Java 17 (Thymeleaf, Spring Security, JPA, Maven wrapper) packaged for Docker, Kubernetes and Jenkins. The image is a multi-stage build on `eclipse-temurin:17-jdk-alpine` then `17-jre-alpine`, running as non-root `spring` (uid 1000) on port 8080. Local runs use Docker Compose with PostgreSQL; `kubernetes/helm/enterprise-devops-blogging-platform` is the chart, `kubernetes/examples` holds placeholder manifests, `kubernetes/argocd` the Argo CD wiring, and the Makefile drives LocalStack, kind, minikube and Helm flows. GitHub Actions validates tests, packages, Docker builds and Helm renders, then publishes GHCR images on successful pushes to `main`. The `Jenkinsfile` remains as a self-hosted alternative.
 
 ## Hard rules
 
-- GitHub Actions CI (.github/workflows/ci.yml) is validation-only; the Jenkinsfile is the self-hosted pipeline. Keep both in step.
+- The GitHub Actions validation job must pass before `publish-ghcr` runs. Publishing is limited to pushes to `main`, with `packages: write` scoped to that job. Pull requests only validate. The Jenkinsfile remains the self-hosted pipeline.
 - Dockerfile org.opencontainers.image.source and .env.example GITHUB_REPO_URL hold the real GitHub URL; keep them that way.
 - Every credential is a placeholder: `DB_PASSWORD=change_me` in Compose and `.env.example`, `POSTGRES_PASSWORD=replace-me`, `AWS_ACCESS_KEY_ID=test` for LocalStack. Never commit a real value or a `.env`.
 - `archive/` holds superseded material (an older AWS EKS Terraform attempt). Read it if useful; do not resurrect it or edit it as part of current work.

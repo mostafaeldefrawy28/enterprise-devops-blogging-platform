@@ -1,5 +1,5 @@
 # Single-application GitOps entrypoint.
-# Replace placeholders before applying, or let Jenkins substitute them during deployment.
+# Configure the database, ingress domain and required Secrets before applying.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -20,15 +20,15 @@ spec:
       releaseName: enterprise-devops-blogging-platform
       valueFiles:
         - values.yaml
-        - HELM_VALUES_FILE
+        - values-prod.yaml
       parameters:
         - name: image.repository
-          value: IMAGE_REPOSITORY
+          value: ghcr.io/mostafaeldefrawy28/enterprise-devops-blogging-platform
         - name: image.tag
-          value: IMAGE_TAG
+          value: latest
   destination:
     server: https://kubernetes.default.svc
-    namespace: YOUR_TARGET_NAMESPACE
+    namespace: blogging-platform
   syncPolicy:
     automated:
       prune: true

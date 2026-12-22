@@ -8,7 +8,7 @@ metadata:
 spec:
   project: enterprise-devops-platform
   source:
-    repoURL: YOUR_GITHUB_REPO_URL
+    repoURL: https://github.com/mostafaeldefrawy28/enterprise-devops-blogging-platform.git
     targetRevision: develop
     path: kubernetes/helm/enterprise-devops-blogging-platform
     helm:
