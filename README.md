@@ -438,6 +438,20 @@ kubectl apply --dry-run=client -f kubernetes/argocd/application.yaml
 
 The Argo CD dry-run command requires the Argo CD `Application` CRD to be installed in the current cluster.
 
+## Design decisions & trade-offs
+
+- A Spring Boot application with Thymeleaf and PostgreSQL keeps page rendering, authorization and persistence in one deployable service. This simplifies delivery, while scaling individual features independently would require architectural changes.
+- The Java 17 multi-stage Docker build ships a non-root runtime without Maven or a JDK. The images stay focused on runtime needs, while Java upgrades must be coordinated across Maven and both build stages.
+- Compose starts PostgreSQL before the app and checks service health, giving contributors a predictable local startup. Local health checks still leave database backup, restore and production resilience to verify.
+- Helm packages the Kubernetes deployment and Argo CD is an optional GitOps entry point. Operators can choose their delivery workflow, but registry access, database Secrets and cluster configuration must be supplied for each environment.
+- GitHub Actions publishes GHCR images only after successful main-branch validation, and Jenkins remains a self-hosted alternative. This avoids requiring a Jenkins installation for contributors, while maintaining a second pipeline adds upkeep.
+
+## What I would do next
+
+- Demonstrate an immutable GHCR image deployment and rollback in a disposable Kubernetes cluster.
+- Validate database backup, restore and migration behavior with realistic test data.
+- Establish external secret delivery, TLS and application monitoring for an approved production-like environment.
+
 ## Troubleshooting
 
 - If Maven cannot find Java, install Java 17 and set `JAVA_HOME`.
