@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 
 WORKDIR /workspace
 
@@ -8,7 +8,7 @@ COPY src src
 
 RUN chmod +x mvnw && ./mvnw -B -DskipTests clean package
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 LABEL org.opencontainers.image.title="Enterprise DevOps Blogging Platform"
 LABEL org.opencontainers.image.description="Spring Boot blogging application packaged for Docker and standalone Kubernetes"
