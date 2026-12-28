@@ -24,7 +24,7 @@ Run what the diff makes relevant and keep the real output. Name anything that co
 
 ## Step 2: image and runtime
 
-- Both stages still on Java 17 (`eclipse-temurin:17-jdk-alpine`, `17-jre-alpine`), and `pom.xml` still says `17`.
+- Both stages use Java 25 (`eclipse-temurin:25-jdk-alpine`, `25-jre-alpine`) and match `pom.xml`, GitHub Actions and Jenkins.
 - Runtime stage still runs `USER spring` (uid 1000) and still copies only the jar.
 - No secret or `.env` copied into a layer; no credential in `ENV` or a build arg.
 - `EXPOSE 8080` and `SERVER_PORT=8080` still agree with the Compose port mapping and the chart's containerPort.
