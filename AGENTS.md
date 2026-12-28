@@ -2,7 +2,7 @@
 
 ## What this repository is
 
-Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 4.2.1 application on Java 17 (Thymeleaf, Spring Security, JPA, Maven wrapper) packaged for Docker, Kubernetes and Jenkins. The image is a multi-stage build on `eclipse-temurin:17-jdk-alpine` then `17-jre-alpine`, running as non-root `spring` (uid 1000) on port 8080. Local runs use Docker Compose with PostgreSQL; `kubernetes/helm/enterprise-devops-blogging-platform` is the chart, `kubernetes/examples` holds placeholder manifests, `kubernetes/argocd` the Argo CD wiring, and the Makefile drives LocalStack, kind, minikube and Helm flows. GitHub Actions validates tests, packages, Docker builds and Helm renders, then publishes GHCR images on successful pushes to `main`. The `Jenkinsfile` remains as a self-hosted alternative.
+Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 4.2.1 application on Java 25 (Thymeleaf, Spring Security, JPA, Maven wrapper) packaged for Docker, Kubernetes and Jenkins. The image is a multi-stage build on `eclipse-temurin:25-jdk-alpine` then `25-jre-alpine`, running as non-root `spring` (uid 1000) on port 8080. Local runs use Docker Compose with PostgreSQL; `kubernetes/helm/enterprise-devops-blogging-platform` is the chart, `kubernetes/examples` holds placeholder manifests, `kubernetes/argocd` the Argo CD wiring, and the Makefile drives LocalStack, kind, minikube and Helm flows. GitHub Actions validates tests, packages, Docker builds and Helm renders, then publishes GHCR images on successful pushes to `main`. The `Jenkinsfile` remains as a self-hosted alternative.
 
 ## Hard rules
 
@@ -11,7 +11,7 @@ Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 4.2.1 application on J
 - Every credential is a placeholder: `DB_PASSWORD=change_me` in Compose and `.env.example`, `POSTGRES_PASSWORD=replace-me`, `AWS_ACCESS_KEY_ID=test` for LocalStack. Never commit a real value or a `.env`.
 - `archive/` holds superseded material (an older AWS EKS Terraform attempt). Read it if useful; do not resurrect it or edit it as part of current work.
 - `kubernetes/examples/*.yaml` are templates. Keep them free of real hosts, passwords and account ids.
-- Java version 17 appears in three places (pom.xml, both Dockerfile stages). Changing one alone breaks the build.
+- Keep Java 25 aligned across pom.xml, GitHub Actions, Jenkins and both Dockerfile stages.
 
 ## Commands
 
@@ -37,7 +37,7 @@ Enterprise DevOps Blogging Platform (EDBP): a Spring Boot 4.2.1 application on J
 
 ## Code Review Rules
 
-- `java.version` stays 17 in `pom.xml` and both Dockerfile stages move together.
+- `java.version` stays 25 in `pom.xml` and both Dockerfile stages move together.
 - The runtime stage keeps `USER spring` (uid 1000) and never gains a build tool.
 - The Compose healthcheck on `/actuator/health` stays, and the app service keeps `depends_on` the postgres health condition.
 - New environment variables belong in `.env.example` with an empty or placeholder value.

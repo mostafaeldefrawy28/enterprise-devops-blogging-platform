@@ -18,7 +18,7 @@ pipeline {
 
     environment {
         APP_NAME = 'enterprise-devops-blogging-platform'
-        JAVA17_HOME = '/usr/lib/jvm/java-17-openjdk-amd64'
+        JAVA25_HOME = '/usr/lib/jvm/java-25-openjdk-amd64'
         HELM_CHART_PATH = 'kubernetes/helm/enterprise-devops-blogging-platform'
         HELM_VALUES_FILE = 'kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml'
         IMAGE_REPOSITORY = 'enterprise-devops-blogging-platform'
@@ -39,10 +39,10 @@ pipeline {
                     env.ACTIVE_JAVA_HOME = sh(
                         script: '''
                             set -eu
-                            for candidate in "$JAVA17_HOME" /usr/lib/jvm/java-17-openjdk-amd64 /usr/lib/jvm/temurin-17-jdk-amd64 /opt/java/openjdk; do
+                            for candidate in "$JAVA25_HOME" /usr/lib/jvm/java-25-openjdk-amd64 /usr/lib/jvm/temurin-25-jdk-amd64 /opt/java/openjdk; do
                               if [ -x "$candidate/bin/java" ]; then
                                 major="$("$candidate/bin/java" -version 2>&1 | awk -F'[".]' '/version/ {print $2; exit}')"
-                                if [ "$major" = "17" ]; then
+                                if [ "$major" = "25" ]; then
                                   echo "$candidate"
                                   exit 0
                                 fi
@@ -51,14 +51,14 @@ pipeline {
 
                             if command -v java >/dev/null 2>&1; then
                               major="$(java -version 2>&1 | awk -F'[".]' '/version/ {print $2; exit}')"
-                              if [ "$major" = "17" ]; then
+                              if [ "$major" = "25" ]; then
                                 java_bin="$(readlink -f "$(command -v java)")"
                                 dirname "$(dirname "$java_bin")"
                                 exit 0
                               fi
                             fi
 
-                            echo "$JAVA17_HOME"
+                            echo "$JAVA25_HOME"
                         ''',
                         returnStdout: true
                     ).trim()
@@ -75,8 +75,8 @@ pipeline {
                     java -version
 
                     java_major="$(java -version 2>&1 | awk -F'[".]' '/version/ {print $2; exit}')"
-                    if [ "$java_major" != "17" ]; then
-                      echo "Java 17 is required. Install it or set JAVA17_HOME to the correct JDK path." >&2
+                    if [ "$java_major" != "25" ]; then
+                      echo "Java 25 is required. Install it or set JAVA25_HOME to the correct JDK path." >&2
                       echo "Current Java major version: ${java_major:-unknown}" >&2
                       exit 1
                     fi

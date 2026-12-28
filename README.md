@@ -24,7 +24,7 @@ Kubernetes is cloud-neutral and lives under `kubernetes/`. The app is stateless.
 
 ## Tech Stack
 
-- Java 17
+- Java 25
 - Spring Boot 3.5.14
 - Maven Wrapper
 - Thymeleaf
@@ -367,7 +367,7 @@ Use either the single Application or App-of-Apps for a given environment. The op
 GitHub Actions (`.github/workflows/ci.yml`) is the main CI on GitHub, running tests, packaging, a Docker build and Helm lint/template on every push and pull request. Jenkins remains available as a self-hosted alternative. The default pipeline is intentionally simple and avoids production deployment steps unless you explicitly enable them:
 
 - Checkout
-- Java 17 validation
+- Java 25 validation
 - Maven tests
 - Maven package
 - Optional SonarQube analysis
@@ -377,7 +377,7 @@ GitHub Actions (`.github/workflows/ci.yml`) is the main CI on GitHub, running te
 
 Required Jenkins agent tools/plugins:
 
-- Java 17 installed at `/usr/lib/jvm/java-17-openjdk-amd64`, or override `JAVA17_HOME`.
+- Java 25 installed at `/usr/lib/jvm/java-25-openjdk-amd64`, or override `JAVA25_HOME`.
 - Jenkins Credentials Binding support for SonarQube token injection when `RUN_SONAR_ANALYSIS=true`.
 - Docker CLI only if `RUN_DOCKER_BUILD` is enabled.
 - Helm only if `RUN_HELM_VALIDATE` is enabled.
@@ -396,7 +396,7 @@ IMAGE_TAG_OVERRIDE=
 Useful Jenkins environment overrides:
 
 ```bash
-JAVA17_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+JAVA25_HOME=/usr/lib/jvm/java-25-openjdk-amd64
 IMAGE_REPOSITORY=enterprise-devops-blogging-platform
 HELM_VALUES_FILE=kubernetes/helm/enterprise-devops-blogging-platform/values-localstack.yaml
 SONAR_HOST_URL=http://localhost:9000
@@ -441,7 +441,7 @@ The Argo CD dry-run command requires the Argo CD `Application` CRD to be install
 ## Design decisions & trade-offs
 
 - A Spring Boot application with Thymeleaf and PostgreSQL keeps page rendering, authorization and persistence in one deployable service. This simplifies delivery, while scaling individual features independently would require architectural changes.
-- The Java 17 multi-stage Docker build ships a non-root runtime without Maven or a JDK. The images stay focused on runtime needs, while Java upgrades must be coordinated across Maven and both build stages.
+- The Java 25 multi-stage Docker build ships a non-root runtime without Maven or a JDK. The images stay focused on runtime needs, while Java upgrades must be coordinated across Maven and both build stages.
 - Compose starts PostgreSQL before the app and checks service health, giving contributors a predictable local startup. Local health checks still leave database backup, restore and production resilience to verify.
 - Helm packages the Kubernetes deployment and Argo CD is an optional GitOps entry point. Operators can choose their delivery workflow, but registry access, database Secrets and cluster configuration must be supplied for each environment.
 - GitHub Actions publishes GHCR images only after successful main-branch validation, and Jenkins remains a self-hosted alternative. This avoids requiring a Jenkins installation for contributors, while maintaining a second pipeline adds upkeep.
@@ -454,7 +454,7 @@ The Argo CD dry-run command requires the Argo CD `Application` CRD to be install
 
 ## Troubleshooting
 
-- If Maven cannot find Java, install Java 17 and set `JAVA_HOME`.
+- If Maven cannot find Java, install Java 25 and set `JAVA_HOME`.
 - If the app fails locally with database errors, confirm PostgreSQL is running and the `DB_*` values match.
 - If Docker Compose starts PostgreSQL but the app cannot connect, check `docker compose logs postgres` and `docker compose logs app`.
 - If Kubernetes probes fail, check `/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness`.
